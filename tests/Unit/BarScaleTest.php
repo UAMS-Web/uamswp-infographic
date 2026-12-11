@@ -10,13 +10,11 @@ declare(strict_types=1);
 
 use UAMSWeb\Infographic\BarScale;
 
-it('scales a number chart to its largest value', function (array $values, array $widths): void {
-    expect(BarScale::widths($values, 'number'))->toBe($widths);
-})->with([
-    'three rows' => [[19.0, 17.0, 15.0], [100.0, 89.47, 78.95]],
-    'two rows' => [[3.0, 1.0], [100.0, 33.33]],
-    'largest last' => [[1.0, 4.0], [25.0, 100.0]],
-]);
+it('scales a number chart to its largest value', function (): void {
+    expect(BarScale::widths([19.0, 17.0, 15.0], 'number'))->toBe([100.0, 89.47, 78.95])
+        ->and(BarScale::widths([3.0, 1.0], 'number'))->toBe([100.0, 33.33])
+        ->and(BarScale::widths([1.0, 4.0], 'number'))->toBe([25.0, 100.0]);
+});
 
 it('scales a dollars chart the same way', function (): void {
     expect(BarScale::widths([450000.0, 2700000.0], 'dollars'))->toBe([16.67, 100.0]);

@@ -7,6 +7,14 @@ use Rector\DeadCode\Rector\If_\UnwrapFutureCompatibleIfPhpVersionRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
 use Rector\ValueObject\PhpVersion;
 
+// Every runtime file opens with `defined('ABSPATH') || exit;`. Rector loads a
+// class through the autoloader when a rule reflects on it at runtime, and the
+// guard then ends the whole run with exit status 0 and no report, so a run that
+// processed a handful of files reads as a clean pass. Defining the constant
+// here, in the configuration every Rector process loads, keeps the guard from
+// firing. WordPress never loads this file.
+defined('ABSPATH') || define('ABSPATH', __DIR__.'/');
+
 return RectorConfig::configure()
     ->withPaths([
         __DIR__.'/includes',

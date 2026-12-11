@@ -8,13 +8,16 @@
 
 declare(strict_types=1);
 
+use UAMSWeb\Infographic\Model\Chart;
+use UAMSWeb\Infographic\Model\Infographic;
+use UAMSWeb\Infographic\Model\Row;
 use UAMSWeb\Infographic\Model\Warning;
 use UAMSWeb\Infographic\Sanitizer;
 
 /**
  * The warning codes in a result, in order.
  *
- * @param  array{warnings: list<Warning>}  $result
+ * @param  array{infographic: Infographic, warnings: list<Warning>}  $result
  * @return list<string>
  */
 function warning_codes(array $result): array
@@ -29,7 +32,7 @@ it('keeps 8 tiles, 3 charts and 12 rows, with one warning per item dropped', fun
     expect($infographic->tiles)->toHaveCount(8)
         ->and($infographic->tiles[7]->label)->toBe('Tile 8')
         ->and($infographic->charts)->toHaveCount(3)
-        ->and(array_map(static fn ($chart): string => $chart->title, $infographic->charts))->toBe(['Long chart', 'Chart two', 'Chart three'])
+        ->and(array_map(static fn (Chart $chart): string => $chart->title, $infographic->charts))->toBe(['Long chart', 'Chart two', 'Chart three'])
         ->and($infographic->charts[0]->rows)->toHaveCount(12)
         ->and($infographic->charts[0]->rows[11]->label)->toBe('Long chart row 12')
         ->and(warning_codes($result))->toBe([
@@ -49,7 +52,7 @@ it('drops each invalid item with a warning, and none of the dropped values survi
     expect($infographic->tiles)->toHaveCount(1)
         ->and($infographic->tiles[0]->label)->toBe('valid tile')
         ->and($infographic->charts)->toHaveCount(1)
-        ->and(array_map(static fn ($row): string => $row->label, $infographic->charts[0]->rows))->toBe(['Good one', 'Good two'])
+        ->and(array_map(static fn (Row $row): string => $row->label, $infographic->charts[0]->rows))->toBe(['Good one', 'Good two'])
         ->and($infographic->charts[0]->rows[1]->value)->toBe(1200.0)
         ->and($infographic->charts[0]->unit)->toBe('number')
         ->and($infographic->charts[0]->sort)->toBe('entered')

@@ -10,6 +10,7 @@
 declare(strict_types=1);
 use UAMSWeb\Infographic\Renderer;
 use UAMSWeb\Infographic\Sanitizer;
+use UAMSWeb\Infographic\Tests\Support\Html;
 
 use function Brain\Monkey\setUp;
 use function Brain\Monkey\tearDown;
@@ -91,15 +92,9 @@ function render_attributes(array $attributes, bool $show_warnings = false): stri
 }
 
 /**
- * Parse rendered markup into an XPath query object.
+ * Parse rendered markup for typed XPath reads.
  */
-function parse_html(string $html): DOMXPath
+function parse_html(string $html): Html
 {
-    $document = new DOMDocument;
-    $previous = libxml_use_internal_errors(true);
-    $document->loadHTML('<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>'.$html.'</body></html>');
-    libxml_clear_errors();
-    libxml_use_internal_errors($previous);
-
-    return new DOMXPath($document);
+    return new Html($html);
 }

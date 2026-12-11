@@ -7,6 +7,7 @@ namespace UAMSWeb\Infographic;
 use UAMSWeb\Infographic\Model\Chart;
 use UAMSWeb\Infographic\Model\Infographic;
 use UAMSWeb\Infographic\Model\Row;
+use UAMSWeb\Infographic\Model\Tile;
 use UAMSWeb\Infographic\Model\Warning;
 
 defined('ABSPATH') || exit;
@@ -56,7 +57,7 @@ final class Renderer
         $view = self::view($infographic, $warnings, $id, $wrapper_attributes, $show_warnings);
 
         ob_start();
-        require dirname(__DIR__).'/templates/infographic.php';
+        require __DIR__.'/../templates/infographic.php';
 
         return (string) ob_get_clean();
     }
@@ -85,7 +86,7 @@ final class Renderer
             'hide_heading' => $infographic->hide_heading,
             'intro' => $infographic->intro,
             'tiles' => array_map(
-                static fn ($tile): array => ['value' => $tile->value, 'label' => $tile->label, 'detail' => $tile->detail],
+                static fn (Tile $tile): array => ['value' => $tile->value, 'label' => $tile->label, 'detail' => $tile->detail],
                 $infographic->tiles
             ),
             'charts' => $charts,

@@ -8,14 +8,15 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Infographic\Tests\Integration;
 
-use DOMDocument;
 use DOMElement;
-use DOMXPath;
+use LogicException;
 use UAMSWeb\Infographic\Block;
 use UAMSWeb\Infographic\Module;
+use UAMSWeb\Infographic\Tests\Support\Html;
 use UAMSWeb\Infographic\Tests\Support\IntegrationTestCase;
 use WP_Block_Editor_Context;
 use WP_Block_Type_Registry;
+use WP_Post;
 use WP_REST_Request;
 
 final class BlockTest extends IntegrationTestCase
@@ -25,9 +26,9 @@ final class BlockTest extends IntegrationTestCase
      *
      * @return array<string, mixed>
      */
-    private static function fixture(string $name): array
+    private function fixture(string $name): array
     {
-        $data = json_decode((string) file_get_contents(dirname(__DIR__).'/Fixtures/'.$name.'.json'), true, 512, JSON_THROW_ON_ERROR);
+        $data = json_decode((string) file_get_contents(__DIR__.'/../Fixtures/'.$name.'.json'), true, 512, JSON_THROW_ON_ERROR);
         self::assertIsArray($data);
 
         return $data;
@@ -38,20 +39,14 @@ final class BlockTest extends IntegrationTestCase
      *
      * @param  array<string, mixed>  $attributes
      */
-    private static function render(array $attributes): string
+    private function render(array $attributes): string
     {
         return do_blocks('<!-- wp:uamswp/infographic '.wp_json_encode($attributes).' /-->');
     }
 
-    private static function parse(string $html): DOMXPath
+    private function parse(string $html): Html
     {
-        $document = new DOMDocument;
-        $previous = libxml_use_internal_errors(true);
-        $document->loadHTML('<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>'.$html.'</body></html>');
-        libxml_clear_errors();
-        libxml_use_internal_errors($previous);
-
-        return new DOMXPath($document);
+        return new Html($html);
     }
 
     public function test_the_block_is_registered_from_block_json(): void
@@ -77,26 +72,26 @@ final class BlockTest extends IntegrationTestCase
 
     public function test_basic_json_renders_through_do_blocks_as_a_labeled_section(): void
     {
-        $xpath = self::parse(self::render(self::fixture('basic')));
-        $section = $xpath->query('//section')->item(0);
+        $html = $this->parse($this->render($this->fixture('basic')));
+        $section = $html->first('//section');
 
         $this->assertInstanceOf(DOMElement::class, $section);
         $this->assertStringContainsString('wp-block-uamswp-infographic', $section->getAttribute('class'));
         $this->assertStringContainsString('uams-module alignfull bg-gray uamswp-ig--wide', $section->getAttribute('class'));
-        $this->assertSame('Graduate education at a glance', $xpath->query('//h2[@id="'.$section->getAttribute('aria-labelledby').'"]')->item(0)?->textContent);
-        $this->assertSame(4, $xpath->query('//ul[@class="uamswp-ig__tiles"]/li')->length);
-        $this->assertSame(3, $xpath->query('//table//th[@scope="row"]')->length);
-        $this->assertSame('Our programs by the numbers, for the 2026-27 academic year.', $xpath->query('//p[@class="uamswp-ig__intro"]')->item(0)?->textContent);
-        $this->assertSame(1, $xpath->query('//p[@class="uamswp-ig__intro"]/strong')->length);
+        $this->assertSame('Graduate education at a glance', $html->text('//h2[@id="'.$section->getAttribute('aria-labelledby').'"]'));
+        $this->assertSame(4, $html->count('//ul[@class="uamswp-ig__tiles"]/li'));
+        $this->assertSame(3, $html->count('//table//th[@scope="row"]'));
+        $this->assertSame('Our programs by the numbers, for the 2026-27 academic year.', $html->text('//p[@class="uamswp-ig__intro"]'));
+        $this->assertSame(1, $html->count('//p[@class="uamswp-ig__intro"]/strong'));
         $this->assertSame(
             'Source: UAMS Office of the Registrar, as of Dec. 11, 2026.',
-            trim((string) preg_replace('/\s+/', ' ', $xpath->query('//p[@class="uamswp-ig__source"]')->item(0)?->textContent ?? ''))
+            $html->text('//p[@class="uamswp-ig__source"]')
         );
     }
 
     public function test_the_anchor_and_extra_class_reach_the_wrapper(): void
     {
-        $section = self::parse(self::render(['anchor' => 'by-the-numbers', 'className' => 'is-style-test'] + self::fixture('empty')))->query('//section')->item(0);
+        $section = $this->parse($this->render(['anchor' => 'by-the-numbers', 'className' => 'is-style-test'] + $this->fixture('empty')))->first('//section');
 
         $this->assertInstanceOf(DOMElement::class, $section);
         $this->assertSame('by-the-numbers', $section->getAttribute('id'));
@@ -105,15 +100,15 @@ final class BlockTest extends IntegrationTestCase
 
     public function test_hostile_input_renders_escaped_through_the_real_wordpress_functions(): void
     {
-        $html = self::render(self::fixture('hostile'));
-        $xpath = self::parse($html);
+        $markup = $this->render($this->fixture('hostile'));
+        $html = $this->parse($markup);
 
-        $this->assertStringNotContainsString('<script', $html);
-        $this->assertStringNotContainsString('<img', $html);
-        $this->assertStringNotContainsString('javascript:', $html);
-        $this->assertSame(0, $xpath->query('//script | //img | //*[@onerror] | //*[@onclick] | //*[@onmouseover]')->length);
-        $this->assertSame(9, $xpath->query('//body//text()[contains(., \'">alert(1)\')]')->length);
-        $this->assertSame(0, $xpath->query('//p[@class="uamswp-ig__source"]/a')->length);
+        $this->assertStringNotContainsString('<script', $markup);
+        $this->assertStringNotContainsString('<img', $markup);
+        $this->assertStringNotContainsString('javascript:', $markup);
+        $this->assertSame(0, $html->count('//script | //img | //*[@onerror] | //*[@onclick] | //*[@onmouseover]'));
+        $this->assertSame(9, $html->count('//body//text()[contains(., \'">alert(1)\')]'));
+        $this->assertSame(0, $html->count('//p[@class="uamswp-ig__source"]/a'));
     }
 
     public function test_a_visitor_never_sees_warnings(): void
@@ -122,7 +117,7 @@ final class BlockTest extends IntegrationTestCase
         $this->assertIsInt($editor);
         wp_set_current_user($editor);
 
-        $this->assertStringNotContainsString('uamswp-ig__warnings', self::render(self::fixture('invalid')));
+        $this->assertStringNotContainsString('uamswp-ig__warnings', $this->render($this->fixture('invalid')));
     }
 
     public function test_the_editor_preview_shows_warnings_to_an_editor(): void
@@ -142,7 +137,7 @@ final class BlockTest extends IntegrationTestCase
         $request = new WP_REST_Request('POST', '/wp/v2/block-renderer/'.Block::NAME);
         $request->set_param('context', 'edit');
         $request->set_param('post_id', $post);
-        $request->set_param('attributes', self::fixture('empty'));
+        $request->set_param('attributes', $this->fixture('empty'));
         $response = rest_do_request($request);
 
         $this->assertSame(200, $response->get_status());
@@ -189,7 +184,11 @@ final class BlockTest extends IntegrationTestCase
     public function test_uninstall_leaves_post_content_alone_and_removes_the_version_option(): void
     {
         add_option('uamswp_infographic_version', '0.1.0');
-        $post = self::factory()->post->create(['post_content' => '<!-- wp:uamswp/infographic {"heading":"Kept"} /-->']);
+        $post = self::factory()->post->create_and_get(['post_content' => '<!-- wp:uamswp/infographic {"heading":"Kept"} /-->']);
+
+        if (! $post instanceof WP_Post) {
+            throw new LogicException('The test post was not created.');
+        }
 
         if (! defined('WP_UNINSTALL_PLUGIN')) {
             define('WP_UNINSTALL_PLUGIN', 'uamswp-infographic/uamswp-infographic.php');

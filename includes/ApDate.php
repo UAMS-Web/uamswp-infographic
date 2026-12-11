@@ -57,7 +57,7 @@ final class ApDate
             return null;
         }
 
-        $parts = array_map('intval', explode('-', $date));
+        $parts = array_map(intval(...), explode('-', $date));
 
         if (count($parts) === 2) {
             return self::ALONE[$parts[1] - 1].' '.$parts[0];
