@@ -26,6 +26,7 @@ beforeEach(function (): void {
 it('registers its hooks on boot', function (): void {
     expectAdded('init')->once()->with([Plugin::class, 'load_textdomain']);
     expectAdded('init')->once()->with([Block::class, 'register']);
+    expectAdded('enqueue_block_editor_assets')->once()->with([Block::class, 'editor_data']);
     expectAdded('after_setup_theme')->once()->with([Module::class, 'allow_on_legacy_templates']);
     Filters\expectAdded('allowed_block_types_all')->once()->with([Module::class, 'allow_on_templates'], 120, 2);
 

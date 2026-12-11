@@ -30,6 +30,12 @@
             // category: names that cannot be reworded). They belong in the spec, not in project-words.txt.
             "filename": "docs/SPEC.md",
             "words": ["infographics", "poynter"]
+        },
+        {
+            // ARIA attribute names the editor script sets as object keys (american-english-prose, first
+            // category: names that cannot be reworded).
+            "filename": "blocks/infographic/index.js",
+            "words": ["describedby", "labelledby"]
         }
     ],
     // scripts/spell.mjs reads files with --dot so .github/ and .githooks/ are checked, which also makes

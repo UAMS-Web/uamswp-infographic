@@ -5,7 +5,7 @@ The running record the spec's handoff brief asks for: the phase, what passed, wh
 ## Where things stand
 
 - **Issue:** #2, on the branch `2-infographic-block`.
-- **Phase:** 1, the render core, passed its gate. Phase 2, the editor, is next.
+- **Phase:** 2, the editor, passed its gate. Phase 3, integration, is next.
 
 ## Claim register checks
 
@@ -54,3 +54,14 @@ The axe-core run used axe-core 4.14.1 and playwright-core 1.66.0, installed with
 - The intro and tile details are cleaned by `InlineHtml` (strong, em and http, https, mailto, root-relative or fragment links) before the template's `wp_kses()`, so the Unit suite can check them without WordPress.
 - Values format with at most two decimal places. A percent over 100 draws a full-width bar.
 - The block's wrapper also carries the theme's `uams-module alignfull` classes, as Filtered List's does, and its heading the theme's `module-title` class, so it takes the theme's module spacing and title style.
+
+## Phase 2: the editor
+
+Passed. `tests/a11y/editor.mjs` drives the block editor with the keyboard alone (page.keyboard only, no mouse event) on a disposable WordPress 7.0.8 site with the Twenty Twenty-Five theme, PHP 8.3.6 and MariaDB 10.11, in Google Chrome for Testing 158 on Linux: 26 steps, 0 failures, 71 Tab presses.
+
+- **Case 14, keyboard pass:** the slash command inserts the block; two tiles are added, the second moved up and the first removed; a chart is added with three rows, a fourth row added and removed, and a row moved up three times and removed. After each move, focus stays on the moved item's button; after each remove, focus goes to the previous item's first field, or to the add button when the first item was removed. Each move and remove button's name includes the item: "Move up: students enrolled", "Remove: To be removed (Programs by college)".
+- **Case 12, editor half:** an empty block shows "Add a tile or a chart."
+- **Case 13, save lock:** saving is locked while the source or the date is missing or not a real date, and a notice names the block by its heading ("An Infographic block with no heading" before one is set) and what it needs. Setting both unlocks saving and removes the notice. `lockPostSaving` and `unlockPostSaving` on the `core/editor` store behave as documented. The post then saves with Ctrl+S, and the server preview shows "Source: UAMS Office of the Registrar, as of Dec. 11, 2026."
+- **axe-core on the editor:** no violations in the block's editing form or in its sidebar panels, with the WCAG 2.0, 2.1 and 2.2 A and AA rules.
+
+The editor's choices (backgrounds, widths) and limits (8 tiles, 3 charts, 2 to 12 rows) come from PHP through `window.uamswpInfographic`, so they are defined once.

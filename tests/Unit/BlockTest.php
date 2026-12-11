@@ -67,3 +67,21 @@ it('shows warnings only in a REST render for someone who can edit posts', functi
     'REST, no edit rights' => [true, false, false],
     'front end, editor logged in' => [false, true, false],
 ]);
+
+it('hands the editor its choices and limits from PHP', function (): void {
+    Functions\stubTranslationFunctions();
+    Functions\when('wp_json_encode')->alias(static fn (mixed $data): string => (string) json_encode($data));
+    Functions\expect('wp_set_script_translations')->once()->with(Block::EDITOR_HANDLE, 'uamswp-infographic', '/plugins/uamswp-infographic/languages');
+    Functions\expect('wp_add_inline_script')
+        ->once()
+        ->with(Block::EDITOR_HANDLE, Mockery::on(static function (string $script): bool {
+            $data = json_decode(substr($script, strlen('window.uamswpInfographic = '), -1), true);
+
+            return str_starts_with($script, 'window.uamswpInfographic = ')
+                && $data['limits'] === ['tiles' => 8, 'charts' => 3, 'rows' => 12, 'minRows' => 2]
+                && $data['backgrounds'][2] === ['value' => 'bg-auto', 'label' => 'Auto']
+                && $data['widths'][1] === ['value' => 'content', 'label' => 'Content (630px)'];
+        }), 'before');
+
+    Block::editor_data();
+});

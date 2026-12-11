@@ -45,6 +45,48 @@ final class Block
     }
 
     /**
+     * Hand the editor script its choices and limits, so they are defined once, in PHP.
+     */
+    public static function editor_data(): void
+    {
+        $data = [
+            'backgrounds' => self::options(Module::backgrounds()),
+            'widths' => self::options(Module::widths()),
+            'limits' => [
+                'tiles' => Sanitizer::MAX_TILES,
+                'charts' => Sanitizer::MAX_CHARTS,
+                'rows' => Sanitizer::MAX_ROWS,
+                'minRows' => Sanitizer::MIN_ROWS,
+            ],
+        ];
+
+        wp_add_inline_script(
+            self::EDITOR_HANDLE,
+            'window.uamswpInfographic = '.wp_json_encode($data).';',
+            'before'
+        );
+
+        wp_set_script_translations(self::EDITOR_HANDLE, 'uamswp-infographic', dirname(UAMSWP_INFOGRAPHIC_FILE).'/languages');
+    }
+
+    /**
+     * Choices as the editor's select controls take them.
+     *
+     * @param  array<string, string>  $choices  value => label
+     * @return list<array{value: string, label: string}>
+     */
+    private static function options(array $choices): array
+    {
+        $options = [];
+
+        foreach ($choices as $value => $label) {
+            $options[] = ['value' => $value, 'label' => $label];
+        }
+
+        return $options;
+    }
+
+    /**
      * Build the block's markup.
      *
      * @param  array<string, mixed>  $attributes

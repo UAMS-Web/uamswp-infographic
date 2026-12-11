@@ -1,1 +1,59 @@
-/* Infographic block: editor panels. */
+/*
+ * Infographic block: the editing form shown in the block while it is selected.
+ *
+ * Fields and buttons are core components and take their styles from the
+ * editor. This file only lays out the groups.
+ */
+
+.uamswp-ig-editor {
+	margin: 0 0 1.5rem;
+	padding: 1rem;
+	border: 1px solid #757575;
+	background: #fff;
+	color: #1e1e1e;
+	font-size: 13px;
+}
+
+.uamswp-ig-editor__group + .uamswp-ig-editor__group {
+	margin-top: 1.5rem;
+}
+
+.uamswp-ig-editor__group-title {
+	margin: 0 0 0.25rem;
+	font-size: 1rem;
+}
+
+.uamswp-ig-editor__help,
+.uamswp-ig-editor__limit,
+.uamswp-ig-editor__empty {
+	margin: 0 0 0.75rem;
+	color: #1e1e1e;
+}
+
+.uamswp-ig-editor__item {
+	display: grid;
+	gap: 0.75rem;
+	margin: 0 0 1rem;
+	padding: 0.75rem 1rem 1rem;
+	border: 1px solid #949494;
+}
+
+.uamswp-ig-editor__item legend {
+	padding: 0 0.25rem;
+	font-weight: 600;
+}
+
+.uamswp-ig-editor__chart .uamswp-ig-editor__row {
+	margin-bottom: 0;
+	border-style: dashed;
+}
+
+.uamswp-ig-editor__buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.uamswp-ig-editor__add {
+	margin-top: 0.5rem;
+}
