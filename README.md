@@ -2,7 +2,21 @@
 
 A WordPress block plugin for UAMS sites. The **Infographic** block (`uamswp/infographic`) shows a unit's key numbers as statistic tiles and horizontal bar charts, with a source line and the date the numbers were true. Every number is live text and every chart is a real table, so screen readers, zoom, translation tools and search engines read exactly what sighted visitors see. It replaces infographic images, which give a screen reader nothing to read.
 
-Editors' guides and the accessibility record are in the [wiki](https://github.com/UAMS-Web/uamswp-infographic/wiki), published from [`docs/wiki/`](docs/wiki/Home.md). The build spec is [`docs/SPEC.md`](docs/SPEC.md) and the build record is [`docs/STATUS.md`](docs/STATUS.md).
+Editors' guides, the block settings reference and the accessibility record are in the [wiki](https://github.com/UAMS-Web/uamswp-infographic/wiki), published from [`docs/wiki/`](docs/wiki/Home.md). The build spec is [`docs/SPEC.md`](docs/SPEC.md) and the build record is [`docs/STATUS.md`](docs/STATUS.md).
+
+## Requirements
+
+- WordPress 6.8 or newer (tested up to 7.0), single site or multisite.
+- PHP 8.2 or newer. On older PHP the plugin shows an admin notice and does not load.
+- The UAMS 2020 theme, for the White, Gray and Auto backgrounds and the theme's content widths.
+
+## Installation
+
+1. Deploy the plugin to `wp-content/plugins/uamswp-infographic/`. UAMS sites deploy a branch of this repository through WP Pusher; a site that installs by hand uploads `uamswp-infographic-<version>.zip` from the [latest release](https://github.com/UAMS-Web/uamswp-infographic/releases/latest) under **Plugins**, **Add New**, **Upload Plugin**.
+2. Activate **UAMSWP Infographic**. On a multisite network, activate it on each site that needs the block, not across the network.
+3. Add the **Infographic** block to a page. [Using the block](https://github.com/UAMS-Web/uamswp-infographic/wiki/Using-the-block) walks through the rest.
+
+Nothing is built at deploy time, and the plugin needs no Composer install on the server. Uninstalling removes its one option; blocks already on pages stay in the post content.
 
 ## What is in it
 

@@ -1,16 +1,22 @@
 name: Publish wiki
 
-# Publishes docs/wiki/ to the repository's GitHub wiki (#40). The pages are written and reviewed
+# Publishes docs/wiki/ to the repository's GitHub wiki (#9). The pages are written and reviewed
 # here; the action replaces the whole wiki with the folder on every run, so a page edited in the
 # browser is overwritten. The `github-wiki` skill (.claude/skills/github-wiki/SKILL.md) records
 # how the action behaves at the pinned commit.
 #
-# It runs by hand only. The template publishes no releases, so a release trigger would never
-# fire here; a plugin made from the template that publishes releases can add
-# `release: types: [published]` so its wiki describes what people install. It does not run on
-# pull requests, so it is not one of `main`'s required checks.
+# It runs when a release is published, so the wiki describes what sites install, and by hand.
+# Before the publish, check-wiki-current.mjs fails the run when the footer names a release older
+# than this one, or one no release carries, or when a page still holds template text; the wiki
+# published earlier then stays up. It does not run on pull requests, so it is not one of
+# `main`'s required checks.
+#
+# A release runs the workflow file of the tagged commit, so a tag on a commit from before this
+# trigger was added publishes nothing.
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
 
 concurrency:
@@ -30,6 +36,16 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The check compares the footer with the release tags.
+          fetch-depth: 0
+
+      # The tag name goes through env, never into the script text. On a manual run RELEASE is
+      # empty and the highest version tag stands in.
+      - name: Check the pages are current
+        env:
+          RELEASE: ${{ github.event.release.tag_name }}
+        run: node .claude/skills/github-wiki/scripts/check-wiki-current.mjs --require-release --release "$RELEASE"
 
       # Pinned to the commit of v5.0.6. Take input names from that commit's action.yml, not
       # from the README on the action's default branch, which describes unreleased changes.

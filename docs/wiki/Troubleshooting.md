@@ -1,14 +1,96 @@
 One entry per symptom, as you meet it: the message or behavior, its cause, and the fix.
 
+**For editors**
+
+- [The block is not in the inserter](#the-block-is-not-in-the-inserter)
+- [The page cannot be saved: the block needs a source or an "as of" date](#the-page-cannot-be-saved-the-block-needs-a-source-or-an-as-of-date)
+- [Not a real date under As of](#not-a-real-date-under-as-of)
+- [Check this block: messages in the editor](#check-this-block-messages-in-the-editor)
+- [A chart value sits under its bar](#a-chart-value-sits-under-its-bar)
+- [A tile number has no comma](#a-tile-number-has-no-comma)
+
+**For developers**
+
 - [Refusing to run: the Integration suite's own Composer setup is not installed](#refusing-to-run-the-integration-suites-own-composer-setup-is-not-installed)
 - [Refusing to run: no WordPress at the path](#refusing-to-run-no-wordpress-at-the-path)
 - [Refusing to run: WP_TESTS_DB_NAME is the database the install uses](#refusing-to-run-wp_tests_db_name-is-the-database-the-install-uses)
 - [FAIL: files in the download are not what the plugin runs](#fail-files-in-the-download-are-not-what-the-plugin-runs)
 - [A file the plugin needs is missing after a WP Pusher install](#a-file-the-plugin-needs-is-missing-after-a-wp-pusher-install)
-- [Class not found after the rename](#class-not-found-after-the-rename)
 - [The plugin requires PHP 8.2 or newer and has not loaded](#the-plugin-requires-php-82-or-newer-and-has-not-loaded)
 - [No Version header in uamswp-infographic.php](#no-version-header-in-uamswp-infographicphp)
 - [Fixed](#fixed)
+
+## The block is not in the inserter
+
+Searching the inserter for "Infographic" finds nothing, and typing `/infographic` offers no block.
+
+**Cause:** the plugin is activated per site, and it is not active on this one. On a page template that allows only a fixed list of blocks, the block is offered only where the plugin adds it to that list: the UAMS 2020 theme's Marketing Landing Page template, and any template a developer adds through the `uamswp_infographic_allowed_templates` filter ([Block settings](Block-settings.md#for-developers-templates-that-restrict-blocks)).
+
+**Fix:** ask Web Services to activate **UAMSWP Infographic** on the site. If it is active, check the page's template.
+
+## The page cannot be saved: the block needs a source or an "as of" date
+
+A notice at the top of the editor reads one of:
+
+```text
+The Infographic block "<heading>" needs a source and an "as of" date before this page can be saved.
+The Infographic block "<heading>" needs a source before this page can be saved.
+The Infographic block "<heading>" needs a valid "as of" date before this page can be saved.
+```
+
+A block with no heading is named "An Infographic block with no heading" instead.
+
+**Cause:** every block must say where its numbers come from and when they were true, so the editor holds the save until both are set.
+
+**Fix:** select the block, and in the sidebar under **Source and date**, fill in **Source** and **As of**. The notice clears as soon as both are valid.
+
+## Not a real date under As of
+
+The help text under **As of** reads `Not a real date. Use YYYY-MM-DD (2026-12-11), or YYYY-MM (2026-12) for a whole month.`
+
+**Cause:** the date is in another form (`12/11/2026`, `Dec 11`), or is not a real date (`2026-02-30`).
+
+**Fix:** type it as year, month and day with hyphens, or as year and month for a whole month.
+
+## Check this block: messages in the editor
+
+A **Check this block:** list appears in the editor's preview of the block. Each item names something the block left out of the page, or something it still needs. Visitors never see the list; they see only what the block could show.
+
+| Message | Cause and fix |
+| --- | --- |
+| `Add the source of these numbers.` | **Source** is empty. Fill it in under **Source and date**. |
+| `Add the date these numbers were true.` | **As of** is empty. Fill it in under **Source and date**. |
+| `The "as of" date is not shown: use a real date or month.` | **As of** is not a real date. See [Not a real date under As of](#not-a-real-date-under-as-of). |
+| `The source link is not shown: it must start with http:// or https://.` | **Source link** is not a web address. Type the full address, or leave it empty. |
+| `Add a heading. Screen reader users find the block by it.` | **Heading** is empty. Type one; to keep it off the screen, turn on **Hide the heading visually**. |
+| `Add a tile or a chart.` | The block has nothing to show. Choose **Add a tile** or **Add a chart**. |
+| `Tile <n> is not shown because it has no label.` | Fill in the tile's **Label**, or remove the tile. |
+| `Tile <n> is not shown because it has no value.` | Fill in the tile's **Value**, or remove the tile. |
+| `The tile "<label>" is not shown: a block shows at most 8 tiles.` | Remove tiles until there are 8, or move some into another block. |
+| `Chart <n> is not shown because it has no title.` | Fill in the chart's **Title**. |
+| `The chart "<title>" is not shown: a block shows at most 3 charts.` | Remove a chart, or move it into another block. |
+| `In "<title>", row <n> is not shown because it has no label.` | Fill in the row's **Label**, or remove the row. |
+| `In "<title>", the row "<label>" is not shown: its value must be a number of 0 or more.` | **Value** is empty, negative or not a number. Type the number alone; put any wording in **Show instead**. |
+| `In "<title>", the row "<label>" is not shown: a chart shows at most 12 rows.` | Remove rows, or split the chart in two. |
+| `The chart "<title>" is not shown: a chart needs at least 2 rows with a label and a value.` | Fix the rows reported above it, or add a row. |
+
+[Block settings](Block-settings.md) lists every limit and what each field accepts.
+
+## A chart value sits under its bar
+
+On the page, one row's value appears below its bar instead of beside it, usually the longest bar in a chart at **Content** width.
+
+**Cause:** this is by design. When the bar leaves no room for its value on the same line, the value moves below the bar so nothing is cut off. It happens most with a long **Show instead** text, such as "$142.5 million", on the largest row.
+
+**Fix:** none is needed. To keep values beside their bars, use **Wide** width, or a shorter **Show instead** text.
+
+## A tile number has no comma
+
+A tile shows `1000` where `1,000` was meant.
+
+**Cause:** tile values are shown exactly as typed. Only chart values are formatted by the block.
+
+**Fix:** type the value as it should read, following [Writing numbers in AP style](Writing-numbers-in-AP-style.md).
 
 ## Refusing to run: the Integration suite's own Composer setup is not installed
 

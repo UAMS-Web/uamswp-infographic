@@ -190,3 +190,13 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 
 **Rejected.** A CI job that installs the tools when it runs: it keeps `package.json` smaller, but it needs the UAMS 2020 theme stylesheet from outside this repository, and leaves local runs installing by hand. A CI job can still be added later on top of these dependencies. Leaving the scripts as manual runs with `--no-save` installs kept the problem this entry fixes.
 
+
+## 2026-12-11 The wiki publishes on each release, after a check (#9)
+
+**Decision.** `publish-wiki.yml` runs when a release is published, and by hand. Before it publishes, the `github-wiki` skill's `check-wiki-current.mjs` runs with `--require-release` and the release's tag, so a footer naming an older release, or one no release carries, fails the run and leaves the published wiki as it was. The wiki keeps the skill's groups (Getting started, Guides for editors, Guides for developers, Reference, Troubleshooting, Project), gains a Block settings reference page and editor entries in Troubleshooting, and the README gains Requirements and Installation sections.
+
+**Why.** Publishing on a release keeps the wiki describing what sites install rather than unreleased work on `main`. A run by hand only, as the template shipped it, depends on someone remembering it after every release. The check catches a footer left on the previous release before it goes live, which the shared `cutting-releases` rule warns about. The reference page lists every block attribute in one place, which the walkthrough could not without becoming a reference itself.
+
+**Rejected.** Publishing on every push to `main`: it would show editors settings that no site has yet. Keeping the template's manual-only trigger: it leaves the wiki behind the release whenever the step is forgotten. Putting the settings reference in the README: the skill keeps long-form reference in the wiki and the README to overview and getting started.
+
+**Companion.** https://github.com/UAMS-Web/uamswp-infographic/issues/9
