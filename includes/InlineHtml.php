@@ -113,7 +113,9 @@ final class InlineHtml
     {
         $href = trim($href);
 
-        if ($href === '' || preg_match('/[\x00-\x20]/', $href) === 1) {
+        // Whitespace and controls, and a backslash, which browsers read as a
+        // slash: `/\host` would be a link to another host, not a root path.
+        if ($href === '' || preg_match('/[\x00-\x20\\\\]/', $href) === 1) {
             return null;
         }
 
