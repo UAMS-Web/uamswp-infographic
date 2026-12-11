@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Infographic;
 
-use DOMDocument;
-use DOMElement;
-use DOMNode;
-use DOMText;
-
 defined('ABSPATH') || exit;
 
 /**
@@ -16,9 +11,15 @@ defined('ABSPATH') || exit;
  *
  * Keeps `strong`, `em` and `a` with an http, https, mailto, root-relative or
  * fragment `href`, and nothing else: every other tag is unwrapped to its
- * text, `script` and `style` are dropped with their content, and every
- * attribute but a link's `href` is removed. The template still passes the
- * result through `wp_kses()` with the same allowance.
+ * text, `script`, `style` and the like are dropped with their content, and
+ * every attribute but a link's `href` is removed. The template still passes
+ * the result through `wp_kses()` with the same allowance.
+ *
+ * It reads the markup with its own small tokenizer rather than libxml, whose
+ * HTML parser differs between builds: one drops all text after a bare `<`.
+ * A closing tag closes the nearest open element of its name and every element
+ * opened inside it; a closing tag with nothing to close is ignored; whatever
+ * is still open at the end is closed there.
  */
 final class InlineHtml
 {
@@ -41,69 +42,133 @@ final class InlineHtml
      */
     public static function clean(string $html): string
     {
-        $html = trim($html);
+        // Comments and declarations, tags, runs of text, and a `<` that opens no tag, which is text.
+        preg_match_all(
+            '/(?<skip><!--.*?(?:-->|$)|<[!?][^>]*>)|(?<tag><\/?[a-zA-Z][^>]*>)|(?<text>[^<]+|<)/s',
+            $html,
+            $tokens,
+            PREG_SET_ORDER | PREG_UNMATCHED_AS_NULL
+        );
 
-        if ($html === '') {
-            return '';
+        $root = '';
+        /** @var list<array{tag: string, href: ?string, out: string}> $open */
+        $open = [];
+
+        foreach ($tokens as $token) {
+            if ($token['text'] !== null) {
+                self::append($root, $open, self::text($token['text']));
+            } elseif ($token['tag'] !== null) {
+                self::tag($root, $open, $token['tag']);
+            }
         }
 
-        $document = new DOMDocument;
-        $previous = libxml_use_internal_errors(true);
-        $document->loadHTML('<?xml encoding="utf-8"?><div>'.$html.'</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NONET);
-        libxml_clear_errors();
-        libxml_use_internal_errors($previous);
+        while ($open !== []) {
+            self::close($root, $open);
+        }
 
-        $root = $document->getElementsByTagName('div')->item(0);
-
-        return $root === null ? '' : trim(self::children($root));
+        return trim($root);
     }
 
     /**
-     * The cleaned markup of a node's children.
+     * Text, decoded and escaped again, so an entity and the character it names come out the same.
      */
-    private static function children(DOMNode $node): string
+    private static function text(string $text): string
     {
-        $out = '';
-
-        foreach ($node->childNodes as $child) {
-            $out .= self::node($child);
-        }
-
-        return $out;
+        return htmlspecialchars(html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8'), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 
     /**
-     * The cleaned markup of one node.
+     * Add cleaned markup to the innermost open element, or to the result when none is open.
+     *
+     * @param  list<array{tag: string, href: ?string, out: string}>  $open
      */
-    private static function node(DOMNode $node): string
+    private static function append(string &$root, array &$open, string $markup): void
     {
-        if ($node instanceof DOMText) {
-            return htmlspecialchars($node->data, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        if ($open === []) {
+            $root .= $markup;
+
+            return;
         }
 
-        if (! $node instanceof DOMElement) {
-            return '';
+        $element = array_pop($open);
+        $element['out'] .= $markup;
+        $open[] = $element;
+    }
+
+    /**
+     * Apply one tag: open an element, or close the nearest open one of its name and all opened inside it.
+     *
+     * @param  list<array{tag: string, href: ?string, out: string}>  $open
+     */
+    private static function tag(string &$root, array &$open, string $token): void
+    {
+        preg_match('/^<\/?(?<name>[a-zA-Z][a-zA-Z0-9-]*)/', $token, $match);
+        // Every token here matched this pattern when it was split off, so the fallback never applies.
+        // @pest-mutate-ignore: EmptyStringToNotEmpty
+        $name = strtolower($match['name'] ?? '');
+
+        if (! str_starts_with($token, '</')) {
+            $open[] = ['tag' => $name, 'href' => self::href(self::attribute($token, 'href')), 'out' => ''];
+
+            return;
         }
 
-        $tag = strtolower($node->tagName);
+        if (! in_array($name, array_column($open, 'tag'), true)) {
+            return;
+        }
 
+        do {
+            $closed = $open[count($open) - 1]['tag'];
+            self::close($root, $open);
+        } while ($closed !== $name);
+    }
+
+    /**
+     * Close the innermost open element, adding its cleaned markup to its parent or the result.
+     *
+     * @param  list<array{tag: string, href: ?string, out: string}>  $open
+     */
+    private static function close(string &$root, array &$open): void
+    {
+        $element = array_pop($open);
+
+        if ($element !== null) {
+            self::append($root, $open, self::render($element['tag'], $element['href'], $element['out']));
+        }
+    }
+
+    /**
+     * One closed element's markup, from its tag, its link target and its cleaned content.
+     */
+    private static function render(string $tag, ?string $href, string $inner): string
+    {
         if (in_array($tag, ['script', 'style', 'template', 'noscript', 'iframe', 'object'], true)) {
             return '';
         }
-
-        $inner = self::children($node);
 
         if ($tag === 'strong' || $tag === 'em') {
             return $inner === '' ? '' : '<'.$tag.'>'.$inner.'</'.$tag.'>';
         }
 
-        if ($tag === 'a') {
-            $href = self::href($node->getAttribute('href'));
-
-            return $href === null ? $inner : '<a href="'.htmlspecialchars($href, ENT_QUOTES | ENT_HTML5, 'UTF-8').'">'.$inner.'</a>';
+        if ($tag === 'a' && $href !== null) {
+            return '<a href="'.htmlspecialchars($href, ENT_QUOTES | ENT_HTML5, 'UTF-8').'">'.$inner.'</a>';
         }
 
         return $inner;
+    }
+
+    /**
+     * An attribute's value from a tag, entities decoded, or '' when it is absent.
+     */
+    private static function attribute(string $tag, string $name): string
+    {
+        $pattern = '/(?:^|[\s\/])'.$name.'\s*=\s*(?:"(?<double>[^"]*)"|\'(?<single>[^\']*)\'|(?<bare>[^\s"\'>]+))/i';
+
+        preg_match($pattern, $tag, $match, PREG_UNMATCHED_AS_NULL);
+
+        // With no such attribute every group is null. An absent target and a refused one both leave a link unwrapped.
+        // @pest-mutate-ignore: EmptyStringToNotEmpty
+        return html_entity_decode($match['double'] ?? $match['single'] ?? $match['bare'] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 
     /**
@@ -115,7 +180,8 @@ final class InlineHtml
 
         // Whitespace and controls, and a backslash, which browsers read as a
         // slash: `/\host` would be a link to another host, not a root path.
-        if ($href === '' || preg_match('/[\x00-\x20\\\\]/', $href) === 1) {
+        // An empty target falls through to the scheme check, which refuses it.
+        if (preg_match('/[\x00-\x20\\\\]/', $href) === 1) {
             return null;
         }
 

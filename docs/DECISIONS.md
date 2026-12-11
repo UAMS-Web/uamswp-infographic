@@ -173,3 +173,11 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 **Rejected.** A fallback heading such as "By the numbers" for a block with no heading: it would label the section with words the editor did not choose. Printing "Source not given" on the front end: open question 2's warn-only fallback, not its default. Keeping a separate list of limits in the editor script: two copies drift.
 
 **Companion.** https://github.com/UAMS-Web/uamswp-infographic/issues/2
+
+## 2026-12-11 `InlineHtml` reads markup with its own tokenizer, not libxml (#2)
+
+**Decision.** `InlineHtml` splits the intro and tile details into comments, tags and text with one regular expression and keeps a stack of open elements: a closing tag closes the nearest open element of its name and everything opened inside it, a closing tag with nothing to close is ignored, and whatever is still open at the end is closed there. The output rules are unchanged: `strong`, `em` and `a` with an allowed `href` are kept, `script`, `style`, `template`, `noscript`, `iframe` and `object` are dropped with their content, everything else is unwrapped, and text is decoded and escaped again.
+
+**Why.** The first CI run on #5 failed on macOS: under PHP 8.4 there, `DOMDocument::loadHTML()` dropped all text after a bare `<`, so "5 < 6" rendered as "5". The same input rendered correctly under PHP 8.3 on Linux, so the result depended on the libxml2 build. The 33 a11y fixture pages render byte for byte the same with the tokenizer as with the libxml version.
+
+**Rejected.** Escaping a bare `<` before handing the fragment to libxml. That fixed the one input CI found, but kept the output tied to a parser that differs between builds in ways the suite cannot list. It also left about 20 mutants that could not be killed, in libxml's flags and error handling.
