@@ -6,17 +6,18 @@
 // low-contrast fixture, which must report a color-contrast violation: that
 // shows the check can fail.
 //
-// playwright-core and axe-core are not repository dependencies. Install them
-// without saving before a run:
-//   npm install --no-save playwright-core@1.66.0 axe-core@4.14.1
-// Chrome comes from CHROME_PATH, or the first of google-chrome, chromium on PATH.
+// playwright-core and axe-core are development dependencies: `npm ci` installs
+// them. playwright-core brings no browser: Chrome comes from CHROME_PATH, or
+// the first of google-chrome, chromium on PATH.
 //
 // Usage: node tests/a11y/check.mjs <pages-dir>
+//        npm run a11y:check (reads build/a11y, where npm run a11y:render writes)
 // Exit 0: all passed. 1: a check failed. 2: the check could not run.
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
 const require = createRequire(join(process.cwd(), 'package.json'));
@@ -32,7 +33,7 @@ try {
 	({ chromium } = require('playwright-core'));
 	axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 } catch {
-	console.error('playwright-core or axe-core is missing: npm install --no-save playwright-core@1.66.0 axe-core@4.14.1');
+	console.error('playwright-core or axe-core is missing: run npm ci');
 	process.exit(2);
 }
 
@@ -69,7 +70,7 @@ for (const file of pages) {
 	const expectFailure = file.startsWith('low-contrast--');
 	for (const width of widths) {
 		const page = await browser.newPage({ viewport: { width, height: 900 } });
-		await page.goto('file://' + resolve(dir, file));
+		await page.goto(pathToFileURL(resolve(dir, file)).href);
 		await page.addScriptTag({ content: axeSource });
 		const result = await page.evaluate(() =>
 			window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })

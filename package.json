@@ -2,9 +2,15 @@
     "private": true,
     "description": "Development tooling only. Sites install a branch download, which the keep-list in .gitattributes leaves this file out of.",
     "scripts": {
-        "spell": "node scripts/spell.mjs"
+        "spell": "node scripts/spell.mjs",
+        "a11y:render": "php tests/a11y/render.php build/a11y",
+        "a11y:check": "node tests/a11y/check.mjs build/a11y",
+        "a11y:editor": "node tests/a11y/editor.mjs",
+        "test:a11y": "npm run a11y:render && npm run a11y:check"
     },
     "devDependencies": {
-        "cspell": "10.7.0"
+        "axe-core": "4.14.1",
+        "cspell": "10.7.0",
+        "playwright-core": "1.66.0"
     }
 }

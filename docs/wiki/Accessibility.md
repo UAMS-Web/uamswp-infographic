@@ -27,7 +27,7 @@ These checks ran on Dec. 11, 2026, for v0.1.0, in Google Chrome for Testing 158 
 - **Keyboard:** the editor was driven with the keyboard alone through adding, moving and removing tiles, charts and rows, and setting the source and date. Focus was never lost.
 - **axe-core in the editor:** no violations in the block's editing form or its sidebar.
 
-The scripts are in the repository's `tests/a11y/` folder.
+The scripts are in the repository's `tests/a11y/` folder, and `npm run test:a11y` runs the page checks (the repository's README has the details).
 
 ## Still to check by hand before wide use
 

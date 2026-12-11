@@ -11,10 +11,11 @@
 // No mouse event is sent: every action is page.keyboard. State is read with
 // wp.data selectors, which only read.
 //
-// Same tooling as check.mjs (playwright-core, a Chrome). The site and its
-// account are the caller's: never point this at a real site.
+// Same tooling as check.mjs (playwright-core, installed by `npm ci`, and a
+// Chrome). The site and its account are the caller's: never point this at a
+// real site.
 //
-// Usage: IG_URL=http://localhost:8765 IG_USER=… IG_PASS=… node tests/a11y/editor.mjs
+// Usage: IG_URL=http://localhost:8765 IG_USER=… IG_PASS=… npm run a11y:editor
 // Exit 0: every step passed. 1: a step failed. 2: the check could not run.
 
 import { createRequire } from 'node:module';
@@ -26,7 +27,7 @@ let chromium;
 try {
 	({ chromium } = require('playwright-core'));
 } catch {
-	console.error('playwright-core is missing: npm install --no-save playwright-core@1.66.0');
+	console.error('playwright-core is missing: run npm ci');
 	process.exit(2);
 }
 
