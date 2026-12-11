@@ -94,6 +94,20 @@ for (const file of pages) {
 			}
 		}
 
+		// Case 15: an Auto block between two theme Section blocks alternates with both.
+		if (file.startsWith('auto-between--')) {
+			const backgrounds = await page.evaluate(() =>
+				[...document.querySelectorAll('main.auto-between > section')].map((el) => getComputedStyle(el).backgroundColor)
+			);
+			const alternates = backgrounds.length === 3 && backgrounds[0] !== backgrounds[1] && backgrounds[1] !== backgrounds[2];
+			if (alternates) {
+				console.log(`AUTO ${label}: ${backgrounds.join(' | ')}`);
+			} else {
+				failures++;
+				console.log(`FAIL ${label}: Auto does not alternate: ${backgrounds.join(' | ')}`);
+			}
+		}
+
 		if (overflow > 0) {
 			failures++;
 			console.log(`FAIL ${label}: scrolls horizontally by ${overflow}px`);

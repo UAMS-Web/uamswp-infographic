@@ -118,5 +118,38 @@ foreach (glob($root.'/tests/Fixtures/*.json') ?: [] as $file) {
     }
 }
 
+/*
+ * Case 15: with the theme stylesheet, an Auto block between two of the theme's
+ * Section blocks, in the Section block's own markup (blocks/section.php in
+ * UAMS-Web/uams-2020). check.mjs reads the three computed backgrounds and
+ * requires each to differ from its neighbor.
+ */
+if ($theme_css !== '') {
+    $attributes = json_decode((string) file_get_contents($root.'/tests/Fixtures/basic.json'), true, 512, JSON_THROW_ON_ERROR);
+    $attributes['backgroundColor'] = 'bg-auto';
+    $result = Sanitizer::sanitize($attributes);
+    $wrapper = Renderer::wrapper($result['infographic'], 'ig-auto');
+    $block = Renderer::render(
+        $result['infographic'],
+        [],
+        'ig-auto',
+        'class="'.esc_attr('wp-block-uamswp-infographic '.$wrapper['class']).'" aria-labelledby="ig-auto-h"',
+        false
+    );
+    $section = static fn (string $background, string $heading): string => '<section class="uams-module section-block block-section alignfull '.$background.'" aria-label="'.$heading.'">'
+        .'<div class="container-fluid"><div class="row"><div class="col-12"><h2 class="module-title"><span class="title">'.$heading.'</span></h2></div>'
+        .'<div class="module-body"><p>Theme Section block content.</p></div></div></div></section>';
+
+    foreach (['bg-white', 'bg-gray', 'bg-auto'] as $before) {
+        $page = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            .'<title>Auto between Sections after '.$before.'</title>'.$theme_link
+            .'<link rel="stylesheet" href="file://'.esc_attr((string) realpath($style)).'"></head>'
+            .'<body><main class="auto-between">'.$section($before, 'Section before').$block.$section('bg-auto', 'Section after').'</main></body></html>';
+
+        file_put_contents($out.'/auto-between--'.$before.'.html', $page);
+        $count++;
+    }
+}
+
 echo "rendered {$count} page(s) to {$out}\n";
 exit($count > 0 ? 0 : 1);

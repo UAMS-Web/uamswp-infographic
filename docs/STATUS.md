@@ -5,7 +5,7 @@ The running record the spec's handoff brief asks for: the phase, what passed, wh
 ## Where things stand
 
 - **Issue:** #2, on the branch `2-infographic-block`.
-- **Phase:** 2, the editor, passed its gate. Phase 3, integration, is next.
+- **Phase:** 3, integration, passed. Phase 4, documentation and release preparation, is next.
 
 ## Claim register checks
 
@@ -65,3 +65,13 @@ Passed. `tests/a11y/editor.mjs` drives the block editor with the keyboard alone 
 - **axe-core on the editor:** no violations in the block's editing form or in its sidebar panels, with the WCAG 2.0, 2.1 and 2.2 A and AA rules.
 
 The editor's choices (backgrounds, widths) and limits (8 tiles, 3 charts, 2 to 12 rows) come from PHP through `window.uamswpInfographic`, so they are defined once.
+
+## Phase 3: integration
+
+Passed.
+
+- **WordPress test suite** (`tests/Integration/BlockTest.php`, PHPUnit 9.6.38, wp-phpunit 7.0.9, against WordPress 7.0.8 and MariaDB 10.11 on PHP 8.3.6, Linux): 9 tests, 51 assertions. They cover registration from `block.json` (defaults, supports, the editor script, the stylesheet versioned by file time), `do_blocks()` output for `basic.json`, the anchor and extra class on the wrapper, `hostile.json` through the real `esc_*` and `wp_kses()` functions, warnings hidden from visitors and shown to an editor through the block renderer REST endpoint, the editor data, the Marketing Landing Page allowlist and `uninstall.php`. Controls: printing the heading unescaped (with the Sanitizer's tag stripping also removed) fails the hostile test, and a preview check that always says no fails the editor-preview test; both restored green.
+- **Case 15, Auto between theme Sections:** under the theme's `app.css`, an Auto block between two theme Section blocks (the markup of `blocks/section.php`) alternates with both neighbors after a White, a Gray and an Auto Section, at 1280 and 320 px. Control: the same page with the block set to White next to a White Section is reported as not alternating.
+- The full axe-core run, now 33 pages and 66 checks under the theme stylesheet, still reports no violation and all 6 planted ones.
+
+**Running the Integration suite here:** its Composer setup could not be installed the usual way (dist downloads are refused in this environment and full clones of every package filled the disk), so each locked package was fetched at its locked commit with a shallow fetch and installed from those copies. Installed versions match `tests/Integration/composer.lock` for all 30 packages. CI installs it normally.
