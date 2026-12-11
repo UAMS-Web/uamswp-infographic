@@ -14,7 +14,9 @@
  * With a theme stylesheet (the UAMS 2020 theme's `assets/css/app.css`), each
  * page loads it before the block's own and sets the block after a white
  * theme module, so the Auto background takes the theme's alternating gray.
- * Each fixture is written three times, once per background.
+ * Each fixture is written three times, once per background. Pages already in
+ * the output folder are removed first, so the check never reads one left by an
+ * earlier run.
  */
 
 declare(strict_types=1);
@@ -38,6 +40,18 @@ if ($theme_css !== '' && ! is_readable($theme_css)) {
 define('ABSPATH', $root.'/');
 
 require $root.'/includes/autoload.php';
+
+/**
+ * A file URL for a local path, valid on Windows (`C:\\dir`) as well as macOS and Linux.
+ */
+function file_url(string $path): string
+{
+    $path = str_replace('\\', '/', $path);
+
+    $encoded = str_replace('%3A', ':', implode('/', array_map(rawurlencode(...), explode('/', $path))));
+
+    return 'file://'.(str_starts_with($path, '/') ? '' : '/').$encoded;
+}
 
 function esc_html(string $text): string
 {
@@ -82,8 +96,12 @@ if (! is_dir($out) && ! mkdir($out, 0777, true) && ! is_dir($out)) {
     exit(2);
 }
 
+foreach (glob($out.'/*.html') ?: [] as $stale) {
+    unlink($stale);
+}
+
 $style = $root.'/blocks/infographic/style.css';
-$theme_link = $theme_css === '' ? '' : '<link rel="stylesheet" href="file://'.esc_attr((string) realpath($theme_css)).'">';
+$theme_link = $theme_css === '' ? '' : '<link rel="stylesheet" href="'.esc_attr(file_url((string) realpath($theme_css))).'">';
 $count = 0;
 
 foreach (glob($root.'/tests/Fixtures/*.json') ?: [] as $file) {
@@ -110,7 +128,7 @@ foreach (glob($root.'/tests/Fixtures/*.json') ?: [] as $file) {
 
         $page = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             .'<title>'.esc_html($name.' '.$background).'</title>'.$theme_link
-            .'<link rel="stylesheet" href="file://'.esc_attr((string) realpath($style)).'">'.$planted.'</head>'
+            .'<link rel="stylesheet" href="'.esc_attr(file_url((string) realpath($style))).'">'.$planted.'</head>'
             .'<body><main>'.$before.$block.$after.'</main></body></html>';
 
         file_put_contents($out.'/'.$name.'--'.$background.'.html', $page);
@@ -143,7 +161,7 @@ if ($theme_css !== '') {
     foreach (['bg-white', 'bg-gray', 'bg-auto'] as $before) {
         $page = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             .'<title>Auto between Sections after '.$before.'</title>'.$theme_link
-            .'<link rel="stylesheet" href="file://'.esc_attr((string) realpath($style)).'"></head>'
+            .'<link rel="stylesheet" href="'.esc_attr(file_url((string) realpath($style))).'"></head>'
             .'<body><main class="auto-between">'.$section($before, 'Section before').$block.$section('bg-auto', 'Section after').'</main></body></html>';
 
         file_put_contents($out.'/auto-between--'.$before.'.html', $page);

@@ -181,3 +181,12 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 **Why.** The first CI run on #5 failed on macOS: under PHP 8.4 there, `DOMDocument::loadHTML()` dropped all text after a bare `<`, so "5 < 6" rendered as "5". The same input rendered correctly under PHP 8.3 on Linux, so the result depended on the libxml2 build. The 33 a11y fixture pages render byte for byte the same with the tokenizer as with the libxml version.
 
 **Rejected.** Escaping a bare `<` before handing the fragment to libxml. That fixed the one input CI found, but kept the output tied to a parser that differs between builds in ways the suite cannot list. It also left about 20 mutants that could not be killed, in libxml's flags and error handling.
+
+## 2026-12-11 The accessibility tools are development dependencies (#7)
+
+**Decision.** `axe-core` 4.14.1 and `playwright-core` 1.66.0 are exact `devDependencies` in `package.json`, and npm scripts run the checks: `npm run test:a11y` renders the fixtures to `build/a11y` and checks them, `a11y:render` and `a11y:check` run the two steps on their own (so the theme stylesheet can be passed to the render), and `a11y:editor` runs the keyboard-only editor pass. Approved on 2026-12-11.
+
+**Why.** Every run installed both tools with `npm install --no-save` at versions written only in comments and the README, so nothing tied a result to a version and every `npm ci` removed them again. With both in the lock, `npm ci` installs the same versions for every run.
+
+**Rejected.** A CI job that installs the tools when it runs: it keeps `package.json` smaller, but it needs the UAMS 2020 theme stylesheet from outside this repository, and leaves local runs installing by hand. A CI job can still be added later on top of these dependencies. Leaving the scripts as manual runs with `--no-save` installs kept the problem this entry fixes.
+

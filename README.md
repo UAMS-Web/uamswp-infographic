@@ -37,20 +37,21 @@ npm ci && npm run spell               # cspell, with cspell.json and project-wor
 
 ### The accessibility check
 
-playwright-core and axe-core are not dependencies of the repository. Install them without saving, render the fixtures, then check the pages:
+playwright-core and axe-core are development dependencies, so `npm ci` installs them. playwright-core brings no browser: the checks use Chrome from `CHROME_PATH`, or `google-chrome` or `chromium` on the path.
 
 ```bash
-npm install --no-save playwright-core@1.66.0 axe-core@4.14.1
-php tests/a11y/render.php build/a11y ../uams-2020/assets/css/app.css   # theme stylesheet optional
-node tests/a11y/check.mjs build/a11y
+npm ci
+npm run test:a11y                                          # render the fixtures to build/a11y, then check them
+npm run a11y:render -- ../uams-2020/assets/css/app.css     # or render with the theme stylesheet...
+npm run a11y:check                                         # ...and check those pages
 ```
 
-`check.mjs` exits `0` only when every page has no violation and no horizontal scroll at 1280 and 320 pixels, and the planted low-contrast fixture is reported on every background. It uses Chrome from `CHROME_PATH`, or `google-chrome` on the path.
+Each render removes the pages left in `build/a11y` by the one before. `a11y:check` exits `0` only when every page has no violation and no horizontal scroll at 1280 and 320 pixels, and the planted low-contrast fixture is reported on every background.
 
 The keyboard-only editor pass needs a disposable WordPress site with the plugin active, and an account on it:
 
 ```bash
-IG_URL=http://localhost:8765 IG_USER=<user> IG_PASS=<password> node tests/a11y/editor.mjs
+IG_URL=http://localhost:8765 IG_USER=<user> IG_PASS=<password> npm run a11y:editor
 ```
 
 ### The integration suite
