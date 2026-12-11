@@ -24,6 +24,12 @@
             // category: a place name). They belong in this one file, not in project-words.txt.
             "filename": "docs/DECISIONS.md",
             "words": ["idhi", "uamshealth"]
+        },
+        {
+            // The plugin's own subject and a source the spec cites by name (american-english-prose, first
+            // category: names that cannot be reworded). They belong in the spec, not in project-words.txt.
+            "filename": "docs/SPEC.md",
+            "words": ["infographics", "poynter"]
         }
     ],
     // scripts/spell.mjs reads files with --dot so .github/ and .githooks/ are checked, which also makes
