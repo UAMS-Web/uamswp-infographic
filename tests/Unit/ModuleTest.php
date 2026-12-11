@@ -45,3 +45,17 @@ it('adds the block to the Marketing Landing Page allowlist only', function (): v
         ->and(Module::allow_on_templates(['core/paragraph'], null))->toBe(['core/paragraph'])
         ->and(Module::allow_on_templates(['core/paragraph'], new WP_Post('')))->toBe(['core/paragraph']);
 });
+
+it('hooks the deprecated allowed_block_types filter only when something already uses it', function (): void {
+    Functions\when('has_filter')->justReturn(10);
+    Functions\expect('add_filter')->once()->with('allowed_block_types', [Module::class, 'allow_on_templates'], 120, 2);
+
+    Module::allow_on_legacy_templates();
+});
+
+it('leaves the deprecated filter alone when nothing uses it', function (): void {
+    Functions\when('has_filter')->justReturn(false);
+    Functions\expect('add_filter')->never();
+
+    Module::allow_on_legacy_templates();
+});

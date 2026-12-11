@@ -24,15 +24,23 @@ defined('ABSPATH') || exit;
 final class Sanitizer
 {
     /** The most tiles a block shows. */
+    // A constant is evaluated at compile time, before coverage starts; BlockTest asserts its value.
+    // @pest-mutate-ignore: IncrementInteger,DecrementInteger
     public const MAX_TILES = 8;
 
     /** The most charts a block shows. */
+    // A constant is evaluated at compile time, before coverage starts; BlockTest asserts its value.
+    // @pest-mutate-ignore: IncrementInteger,DecrementInteger
     public const MAX_CHARTS = 3;
 
     /** The most rows a chart shows. */
+    // A constant is evaluated at compile time, before coverage starts; BlockTest asserts its value.
+    // @pest-mutate-ignore: IncrementInteger,DecrementInteger
     public const MAX_ROWS = 12;
 
     /** The fewest rows a chart needs to be shown. */
+    // A constant is evaluated at compile time, before coverage starts; BlockTest asserts its value.
+    // @pest-mutate-ignore: IncrementInteger,DecrementInteger
     public const MIN_ROWS = 2;
 
     /**
@@ -230,9 +238,14 @@ final class Sanitizer
      */
     private static function level(mixed $value): int
     {
-        $level = is_int($value) || (is_string($value) && ctype_digit($value)) ? (int) $value : 0;
+        $level = match (true) {
+            is_int($value) => $value,
+            is_string($value) && ctype_digit($value) => (int) $value,
+            default => null,
+        };
 
-        return $level >= 2 && $level <= 5 ? $level : 2;
+        // 2 is both the lowest level allowed and the fallback.
+        return in_array($level, [3, 4, 5], true) ? $level : 2;
     }
 
     /**
@@ -267,7 +280,8 @@ final class Sanitizer
     {
         $raw = self::raw($value);
 
-        return trim((string) preg_replace('/\s+/u', ' ', strip_tags($raw)));
+        // preg_replace() returns null for text that is not valid UTF-8, which is then dropped.
+        return trim(preg_replace('/\s+/u', ' ', strip_tags($raw)) ?? '');
     }
 
     /**
@@ -284,8 +298,10 @@ final class Sanitizer
     private static function number(mixed $value): ?float
     {
         if (is_int($value) || is_float($value)) {
+            // An int returned as ?float is widened to float, so this cast cannot be observed.
+            // @pest-mutate-ignore: RemoveDoubleCast
             $number = (float) $value;
-        } elseif (is_string($value) && is_numeric($clean = str_replace(',', '', trim($value)))) {
+        } elseif (is_string($value) && is_numeric($clean = str_replace(',', '', $value))) {
             $number = (float) $clean;
         } else {
             return null;
@@ -299,11 +315,8 @@ final class Sanitizer
      */
     private static function is_web_url(string $url): bool
     {
-        $parts = parse_url($url);
-
-        return is_array($parts)
-            && in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
-            && ($parts['host'] ?? '') !== ''
+        return preg_match('#^https?://#i', $url) === 1
+            && is_string(parse_url($url, PHP_URL_HOST))
             && preg_match('/[\x00-\x20"<>]/', $url) !== 1;
     }
 }

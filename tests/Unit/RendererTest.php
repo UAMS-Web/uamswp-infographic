@@ -43,6 +43,14 @@ it('labels each table by its caption and writes values and widths from the model
         ->and($html->texts('//thead//th'))->toBe(['College', 'Programs']);
 });
 
+it('heads the table "Item" and "Value" when the chart names no headings', function (): void {
+    $attributes = ['heading' => 'H', 'charts' => [['title' => 'T', 'rows' => [
+        ['label' => 'a', 'value' => 1], ['label' => 'b', 'value' => 2],
+    ]]]];
+
+    expect(parse_html(render_attributes($attributes))->texts('//thead//th'))->toBe(['Item', 'Value']);
+});
+
 it('reads each tile as one phrase, value then label', function (): void {
     $html = parse_html(render_attributes(load_fixture('basic')));
 

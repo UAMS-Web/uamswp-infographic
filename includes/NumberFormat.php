@@ -37,7 +37,7 @@ final class NumberFormat
      */
     private static function number(float $value): string
     {
-        $text = number_format(round($value, 2), 2, '.', ',');
+        $text = number_format($value, 2, '.', ',');
 
         return rtrim(rtrim($text, '0'), '.');
     }

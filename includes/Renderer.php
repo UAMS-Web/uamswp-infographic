@@ -59,6 +59,8 @@ final class Renderer
         ob_start();
         require __DIR__.'/../templates/infographic.php';
 
+        // ob_get_clean() is false only with no buffer open, and one is opened above.
+        // @pest-mutate-ignore: RemoveStringCast
         return (string) ob_get_clean();
     }
 
@@ -93,7 +95,7 @@ final class Renderer
             'source' => [
                 'text' => $source->text,
                 'url' => $source->url,
-                'date' => $source->as_of === '' ? '' : (string) ApDate::format($source->as_of),
+                'date' => ApDate::format($source->as_of) ?? '',
             ],
             'allowed_html' => InlineHtml::allowed(),
             'warnings' => $show_warnings ? array_map([self::class, 'message'], $warnings) : [],
@@ -135,11 +137,13 @@ final class Renderer
     }
 
     /**
-     * A width as a CSS percentage with a dot for the decimal, whatever the locale: "89.47%".
+     * A width as a CSS percentage: "89.47%".
      */
     private static function percent(float $width): string
     {
-        return rtrim(rtrim(number_format($width, 2, '.', ''), '0'), '.').'%';
+        // A float becomes a string the same way in every locale since PHP 8.0, and
+        // BarScale has already rounded it to two places.
+        return $width.'%';
     }
 
     /**

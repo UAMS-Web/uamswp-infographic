@@ -14,16 +14,28 @@ declare(strict_types=1);
 // @pest-mutate-ignore: BooleanOrToBooleanAnd
 defined('ABSPATH') || exit;
 
-spl_autoload_register(static function (string $class): void {
+/**
+ * The file that holds one of the plugin's classes, or null for any other class.
+ *
+ * A function apart from the autoloader so the Unit suite can check the mapping:
+ * there Composer's autoloader loads every class first, and the closure below
+ * never runs for a class it has not already loaded.
+ */
+function uamswp_infographic_class_file(string $class): ?string
+{
     $prefix = 'UAMSWeb\\Infographic\\';
 
     if (! str_starts_with($class, $prefix)) {
-        return;
+        return null;
     }
 
-    $file = __DIR__.'/'.str_replace('\\', '/', substr($class, strlen($prefix))).'.php';
+    return __DIR__.'/'.str_replace('\\', '/', substr($class, strlen($prefix))).'.php';
+}
 
-    if (is_readable($file)) {
+spl_autoload_register(static function (string $class): void {
+    $file = uamswp_infographic_class_file($class);
+
+    if ($file !== null && is_readable($file)) {
         require_once $file;
     }
 });

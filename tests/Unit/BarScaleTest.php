@@ -13,7 +13,8 @@ use UAMSWeb\Infographic\BarScale;
 it('scales a number chart to its largest value', function (): void {
     expect(BarScale::widths([19.0, 17.0, 15.0], 'number'))->toBe([100.0, 89.47, 78.95])
         ->and(BarScale::widths([3.0, 1.0], 'number'))->toBe([100.0, 33.33])
-        ->and(BarScale::widths([1.0, 4.0], 'number'))->toBe([25.0, 100.0]);
+        ->and(BarScale::widths([1.0, 4.0], 'number'))->toBe([25.0, 100.0])
+        ->and(BarScale::widths([0.5, 0.25], 'number'))->toBe([100.0, 50.0]);
 });
 
 it('scales a dollars chart the same way', function (): void {

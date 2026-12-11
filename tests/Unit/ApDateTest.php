@@ -31,16 +31,25 @@ it('writes a date with a day in AP style', function (string $value, string $expe
 it('spells out a month with no day', function (string $value, string $expected): void {
     expect(ApDate::format($value))->toBe($expected);
 })->with([
-    ['2026-12', 'December 2026'],
-    ['2026-09', 'September 2026'],
+    ['2026-01', 'January 2026'],
     ['2026-02', 'February 2026'],
     ['2026-03', 'March 2026'],
+    ['2026-04', 'April 2026'],
+    ['2026-05', 'May 2026'],
+    ['2026-06', 'June 2026'],
+    ['2026-07', 'July 2026'],
+    ['2026-08', 'August 2026'],
+    ['2026-09', 'September 2026'],
+    ['2026-10', 'October 2026'],
+    ['2026-11', 'November 2026'],
+    ['2026-12', 'December 2026'],
+    ['0001-01', 'January 1'],
 ]);
 
 it('rejects a value that is not a real date or month', function (string $value): void {
     expect(ApDate::format($value))->toBeNull()
         ->and(ApDate::normalize($value))->toBeNull();
-})->with(['2026-13-01', 'soon', '2026-02-30', '2026-02-29', '2026-00', '2026-13', '26-09-03', '2026-9-3', '', '2026-09-03T00:00']);
+})->with(['2026-13-01', 'soon', '2026-02-30', '2026-02-29', '2026-00', '2026-13', '26-09-03', '2026-9-3', '', '2026-09-03T00:00', '0000-05', '0000-05-01']);
 
 it('normalizes a valid value and trims spaces around it', function (): void {
     expect(ApDate::normalize(' 2026-09-03 '))->toBe('2026-09-03')

@@ -27,16 +27,23 @@ final class Block
      */
     public static function register(): void
     {
-        register_block_type(
-            dirname(UAMSWP_INFOGRAPHIC_FILE).'/blocks/infographic',
-            ['render_callback' => [self::class, 'render']]
-        );
+        $dir = dirname(UAMSWP_INFOGRAPHIC_FILE).'/blocks/infographic';
 
-        // block.json gives a file stylesheet no version of its own, so WordPress would version it
-        // by the WordPress release. Version it by file time, so a changed stylesheet is never served stale.
+        register_block_type($dir, ['render_callback' => [self::class, 'render']]);
+        self::version_stylesheets($dir);
+    }
+
+    /**
+     * Version the block's registered stylesheets by their files' modification times.
+     *
+     * block.json gives a file stylesheet no version of its own, so WordPress would version it
+     * by the WordPress release. Version it by file time, so a changed stylesheet is never served stale.
+     */
+    public static function version_stylesheets(string $dir): void
+    {
         foreach (['style' => 'style.css', 'editor-style' => 'editor.css'] as $suffix => $file) {
             $handle = 'uamswp-infographic-'.$suffix;
-            $path = dirname(UAMSWP_INFOGRAPHIC_FILE).'/blocks/infographic/'.$file;
+            $path = $dir.'/'.$file;
 
             if (isset(wp_styles()->registered[$handle]) && is_readable($path)) {
                 wp_styles()->registered[$handle]->ver = (string) filemtime($path);

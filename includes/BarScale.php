@@ -26,7 +26,11 @@ final class BarScale
      */
     public static function widths(array $values, string $unit): array
     {
-        $scale = $unit === Chart::UNIT_PERCENT ? 100.0 : ($values === [] ? 0.0 : max($values));
+        if ($values === []) {
+            return [];
+        }
+
+        $scale = $unit === Chart::UNIT_PERCENT ? 100.0 : max($values);
 
         return array_map(
             static fn (float $value): float => $scale > 0 ? round(min($value, $scale) / $scale * 100, 2) : 0.0,

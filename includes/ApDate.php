@@ -15,33 +15,50 @@ defined('ABSPATH') || exit;
  */
 final class ApDate
 {
-    /** Each month's form with a day, January first. */
-    private const WITH_DAY = ['Jan.', 'Feb.', 'March', 'April', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'];
+    /**
+     * Each month's form with a day, January first.
+     *
+     * A method rather than a constant: a constant's value is fixed at compile
+     * time, so no test can run it, and mutation testing reports it uncovered.
+     *
+     * @return list<string>
+     */
+    private static function with_day(): array
+    {
+        return ['Jan.', 'Feb.', 'March', 'April', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'];
+    }
 
-    /** Each month's form alone or with a year only, January first. */
-    private const ALONE = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    /**
+     * Each month's form alone or with a year only, January first.
+     *
+     * @return list<string>
+     */
+    private static function alone(): array
+    {
+        return ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    }
 
     /**
      * The date as YYYY-MM-DD or YYYY-MM when it is a real calendar date or month, else null.
      */
     public static function normalize(string $value): ?string
     {
-        if (preg_match('/^(\d{4})-(\d{2})(?:-(\d{2}))?$/', trim($value), $match) !== 1) {
+        if (preg_match('/^(?<year>\d{4})-(?<month>\d{2})(?:-(?<day>\d{2}))?$/', trim($value), $match) !== 1) {
             return null;
         }
 
-        $year = (int) $match[1];
-        $month = (int) $match[2];
+        $year = (int) $match['year'];
+        $month = (int) $match['month'];
 
         if ($month < 1 || $month > 12 || $year < 1) {
             return null;
         }
 
-        if (! isset($match[3])) {
+        if (! isset($match['day'])) {
             return sprintf('%04d-%02d', $year, $month);
         }
 
-        $day = (int) $match[3];
+        $day = (int) $match['day'];
 
         return checkdate($month, $day, $year) ? sprintf('%04d-%02d-%02d', $year, $month, $day) : null;
     }
@@ -60,9 +77,9 @@ final class ApDate
         $parts = array_map(intval(...), explode('-', $date));
 
         if (count($parts) === 2) {
-            return self::ALONE[$parts[1] - 1].' '.$parts[0];
+            return self::alone()[$parts[1] - 1].' '.$parts[0];
         }
 
-        return self::WITH_DAY[$parts[1] - 1].' '.$parts[2].', '.$parts[0];
+        return self::with_day()[$parts[1] - 1].' '.$parts[2].', '.$parts[0];
     }
 }

@@ -27,11 +27,28 @@ final class Module
     /** The theme's Marketing Landing Page template, which allows only a fixed list of blocks. */
     public const MARKETING_TEMPLATE = 'templates/marketing.php';
 
-    /** The background classes offered, in the order the editor lists them. */
-    private const BACKGROUNDS = ['bg-white', 'bg-gray', 'bg-auto'];
+    /**
+     * The background classes offered, in the order the editor lists them.
+     *
+     * A method rather than a constant: a constant's value is fixed at compile
+     * time, so no test can run it, and mutation testing reports it uncovered.
+     *
+     * @return list<string>
+     */
+    private static function background_classes(): array
+    {
+        return ['bg-white', 'bg-gray', 'bg-auto'];
+    }
 
-    /** The content widths offered, in the order the editor lists them. */
-    private const WIDTHS = ['wide', 'content'];
+    /**
+     * The content widths offered, in the order the editor lists them.
+     *
+     * @return list<string>
+     */
+    private static function width_values(): array
+    {
+        return ['wide', 'content'];
+    }
 
     /**
      * The background choices, class => label.
@@ -45,7 +62,7 @@ final class Module
      */
     public static function backgrounds(): array
     {
-        return array_combine(self::BACKGROUNDS, [
+        return array_combine(self::background_classes(), [
             __('White', 'uamswp-infographic'),
             __('Gray', 'uamswp-infographic'),
             __('Auto', 'uamswp-infographic'),
@@ -57,7 +74,7 @@ final class Module
      */
     public static function background(mixed $value): string
     {
-        return is_string($value) && in_array($value, self::BACKGROUNDS, true) ? $value : self::DEFAULT_BACKGROUND;
+        return is_string($value) && in_array($value, self::background_classes(), true) ? $value : self::DEFAULT_BACKGROUND;
     }
 
     /**
@@ -71,7 +88,7 @@ final class Module
      */
     public static function widths(): array
     {
-        return array_combine(self::WIDTHS, [
+        return array_combine(self::width_values(), [
             __('Wide (1020px)', 'uamswp-infographic'),
             __('Content (630px)', 'uamswp-infographic'),
         ]);
@@ -82,7 +99,7 @@ final class Module
      */
     public static function width(mixed $value): string
     {
-        return is_string($value) && in_array($value, self::WIDTHS, true) ? $value : self::DEFAULT_WIDTH;
+        return is_string($value) && in_array($value, self::width_values(), true) ? $value : self::DEFAULT_WIDTH;
     }
 
     /**

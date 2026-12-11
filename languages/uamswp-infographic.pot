@@ -11,23 +11,23 @@ msgstr ""
 msgid "UAMSWP Infographic requires PHP 8.2 or newer and has not loaded."
 msgstr ""
 
-#: includes/Module.php:49
+#: includes/Module.php:57
 msgid "White"
 msgstr ""
 
-#: includes/Module.php:50
+#: includes/Module.php:57
 msgid "Gray"
 msgstr ""
 
-#: includes/Module.php:51 blocks/infographic/index.js:32
+#: includes/Module.php:56 blocks/infographic/index.js:32
 msgid "Auto"
 msgstr ""
 
-#: includes/Module.php:75 blocks/infographic/index.js:33
+#: includes/Module.php:92 blocks/infographic/index.js:33
 msgid "Wide (1020px)"
 msgstr ""
 
-#: includes/Module.php:76
+#: includes/Module.php:93
 msgid "Content (630px)"
 msgstr ""
 
@@ -40,25 +40,25 @@ msgid "Value"
 msgstr ""
 
 #. translators: 1: tile label, 2: the most tiles a block shows.
-#: includes/Renderer.php:154
+#: includes/Renderer.php:158
 #, php-format
 msgid "The tile \"%1$s\" is not shown: a block shows at most %2$d tiles."
 msgstr ""
 
 #. translators: 1: chart title, 2: the most charts a block shows.
-#: includes/Renderer.php:156
+#: includes/Renderer.php:160
 #, php-format
 msgid "The chart \"%1$s\" is not shown: a block shows at most %2$d charts."
 msgstr ""
 
 #. translators: 1: chart title, 2: row label, 3: the most rows a chart shows.
-#: includes/Renderer.php:158
+#: includes/Renderer.php:162
 #, php-format
 msgid "In \"%1$s\", the row \"%2$s\" is not shown: a chart shows at most %3$d rows."
 msgstr ""
 
 #. translators: %d: the tile's position.
-#: includes/Renderer.php:160
+#: includes/Renderer.php:164
 #, php-format
 msgid "Tile %d is not shown because it has no label."
 msgstr ""
@@ -70,50 +70,50 @@ msgid "Tile %d is not shown because it has no value."
 msgstr ""
 
 #. translators: %d: the chart's position.
-#: includes/Renderer.php:164
+#: includes/Renderer.php:168
 #, php-format
 msgid "Chart %d is not shown because it has no title."
 msgstr ""
 
 #. translators: 1: chart title, 2: the row's position.
-#: includes/Renderer.php:166
+#: includes/Renderer.php:170
 #, php-format
 msgid "In \"%1$s\", row %2$d is not shown because it has no label."
 msgstr ""
 
 #. translators: 1: chart title, 2: row label.
-#: includes/Renderer.php:168
+#: includes/Renderer.php:172
 #, php-format
 msgid "In \"%1$s\", the row \"%2$s\" is not shown: its value must be a number of 0 or more."
 msgstr ""
 
 #. translators: 1: chart title, 2: the fewest rows a chart needs.
-#: includes/Renderer.php:170
+#: includes/Renderer.php:174
 #, php-format
 msgid "The chart \"%1$s\" is not shown: a chart needs at least %2$d rows with a label and a value."
 msgstr ""
 
-#: includes/Renderer.php:171
+#: includes/Renderer.php:175
 msgid "The source link is not shown: it must start with http:// or https://."
 msgstr ""
 
-#: includes/Renderer.php:172
+#: includes/Renderer.php:176
 msgid "The \"as of\" date is not shown: use a real date or month."
 msgstr ""
 
-#: includes/Renderer.php:173
+#: includes/Renderer.php:177
 msgid "Add the source of these numbers."
 msgstr ""
 
-#: includes/Renderer.php:174
+#: includes/Renderer.php:178
 msgid "Add the date these numbers were true."
 msgstr ""
 
-#: includes/Renderer.php:175
+#: includes/Renderer.php:179
 msgid "Add a heading. Screen reader users find the block by it."
 msgstr ""
 
-#: includes/Renderer.php:176 blocks/infographic/index.js:807
+#: includes/Renderer.php:180 blocks/infographic/index.js:807
 msgid "Add a tile or a chart."
 msgstr ""
 
