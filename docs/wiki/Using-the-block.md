@@ -4,7 +4,7 @@ Add a unit's key numbers to a page as tiles and bar charts, with the source and 
 
 ## Before you start
 
-The plugin is activated per site. If the block is not in the inserter, ask Web Services to activate **UAMSWP Infographic** on the site.
+The plugin is activated per site; [Installation (README)](https://github.com/UAMS-Web/uamswp-infographic#installation) says how a site gets it. If the block is not in the inserter, ask Web Services to activate **UAMSWP Infographic** on the site, or see [Troubleshooting](Troubleshooting.md#the-block-is-not-in-the-inserter).
 
 Have three things ready: the numbers, where they come from (an office or a report), and the date they were true.
 
@@ -46,5 +46,7 @@ Update the **As of** date every time you update a number. The date is printed on
 
 ## Reference
 
+- [Block settings](Block-settings.md): every setting, its values and default, and the limits.
+- [Troubleshooting](Troubleshooting.md#check-this-block-messages-in-the-editor): what each message in the editor means.
 - [Writing numbers in AP style](Writing-numbers-in-AP-style.md): how the block formats what you enter.
 - [Accessibility](Accessibility.md): how the block presents the numbers to every visitor.

@@ -26,6 +26,7 @@ These checks ran on Dec. 11, 2026, for v0.1.0, in Google Chrome for Testing 158 
 - **Auto background:** between two theme Section blocks, an Auto block alternates with both, after a White, a Gray or an Auto Section.
 - **Keyboard:** the editor was driven with the keyboard alone through adding, moving and removing tiles, charts and rows, and setting the source and date. Focus was never lost.
 - **axe-core in the editor:** no violations in the block's editing form or its sidebar.
+- **Sample pages on a local copy of uamshealth.com:** five pages of sample blocks (tiles, bar charts, both together, between theme Section blocks, and limits with edge cases), built in the editor and saved through WordPress, were checked with the same axe-core version and the WCAG 2.0 and 2.1 A and AA rules, at 1280 and 320 pixels, with the site's own stylesheets. Each block's markup matched the live page byte for byte. No violations, and no page scrolled sideways. axe-core left two contrast results for a person to decide; measured by hand, the intro text is 15.2:1, the source line 6.4:1 and the underlined links 7.3:1, all above the 4.5:1 AA minimum. The theme's header and footer were not part of this check.
 
 The scripts are in the repository's `tests/a11y/` folder, and `npm run test:a11y` runs the page checks (the repository's README has the details).
 
@@ -34,6 +35,6 @@ The scripts are in the repository's `tests/a11y/` folder, and `npm run test:a11y
 - NVDA or JAWS on Windows, and VoiceOver on macOS and iOS, reading a page with the block.
 - 200% and 400% browser zoom.
 - Windows forced colors (High Contrast).
-- A real unit's numbers on a UAMS 2020 theme page, at Wide and Content widths, on all three backgrounds.
+- A real unit's numbers on a UAMS 2020 theme page, at Wide and Content widths, on all three backgrounds. The sample pages above used made-up numbers.
 
 Record the results here when they are done.
