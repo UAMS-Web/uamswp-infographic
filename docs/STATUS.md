@@ -5,7 +5,7 @@ The running record the spec's handoff brief asks for: the phase, what passed, wh
 ## Where things stand
 
 - **Issue:** #2, on the branch `2-infographic-block`.
-- **Phase:** 3, integration, passed. Phase 4, documentation and release preparation, is next.
+- **Phase:** 4, documentation and release preparation, done. The pull request for #2 is next; tagging `v0.1.0` waits for Brent.
 
 ## Claim register checks
 
@@ -21,7 +21,7 @@ The spec's Assumed and Inferred claims, checked before the code that depends on 
 ## Tooling in this environment
 
 - PHP 8.3.6. The Pest and Pint versions installed here are older than `composer.lock` (Pest 4.7.8, Pint 1.32.3), because the lock's dist downloads are refused in this environment; `vendor/` was copied from Filtered List's tree.
-- PHPStan and Rector are not installed here for the same reason. They run in CI.
+- PHPStan 2.3.7 (the locked version, from its own phar) and Rector 2.9.2 run here with `szepeviktor/phpstan-wordpress` and `rector/rector` fetched at their locked commits, outside `composer.json`. Rector ran without its parallel workers.
 
 ## Phase 0: scaffold
 
@@ -75,3 +75,18 @@ Passed.
 - The full axe-core run, now 33 pages and 66 checks under the theme stylesheet, still reports no violation and all 6 planted ones.
 
 **Running the Integration suite here:** its Composer setup could not be installed the usual way (dist downloads are refused in this environment and full clones of every package filled the disk), so each locked package was fetched at its locked commit with a shallow fetch and installed from those copies. Installed versions match `tests/Integration/composer.lock` for all 30 packages. CI installs it normally.
+
+## Phase 4: documentation and release preparation
+
+Done.
+
+- **Wiki** (`docs/wiki/`): the template's pages are rewritten for this plugin, with three new pages for editors (Using the block, Writing numbers in AP style, Accessibility) and the per-page "Written against" lines replaced by one in `_Footer.md`, set to `v0.1.0`. The template's "Making a plugin private" page is removed.
+- **README, `readme.txt`, `AGENTS.md`:** rewritten for the plugin; `readme.txt` carries the `0.1.0` changelog.
+- **Translation template** (`languages/uamswp-infographic.pot`): 92 strings, each with its file and line. Every reference was checked to point at a line holding its string (98 references, 0 misses; control: shifting the `Renderer.php` references by 40 lines reports 17 misses), and every `php-format` string has a translators comment.
+- **Decision log:** one entry for this build in `docs/DECISIONS.md`.
+
+**Static analysis, run here for the first time:**
+
+- **PHPStan, level 8:** clean. It first reported 89 errors, all in tests: XPath query results read without handling a `false` return, a docblock shape narrower than its argument, a dataset typed as `array`, and the a11y harness's WordPress shims. The tests now read markup through `tests/Support/Html.php`, which returns typed lists, and the a11y harness is left out of the analysis because it redeclares functions the WordPress stubs already declare. Control: a function returning a string where it declares `int`, added to `includes/`, is reported.
+- **Rector:** two changes in `includes/` (a first-class callable in `ApDate`, a typed closure parameter) and four in tests, applied. **Rector had been ending early with exit status 0:** a rule loaded `Model\Chart` through the autoloader, the file's `defined('ABSPATH') || exit;` guard ended the whole process, and the run stopped after reading 8 files, with no report. `rector.php` now defines `ABSPATH` before configuring, and the run reads all 40 files. The template's `rector.php` has the same exposure; at the template's own commit every file is read, because no rule there loads a guarded class.
+

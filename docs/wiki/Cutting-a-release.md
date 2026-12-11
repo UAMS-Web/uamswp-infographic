@@ -1,8 +1,6 @@
-Written against v1.1.2.
+The plugin publishes a GitHub release for each version, and the release carries an upload ZIP for a site that installs by hand. Brent cuts each release; the shared `cutting-releases` rule says when, and the `writing-release-notes` skill says how the notes are written.
 
-A plugin made from the template publishes a GitHub release for each version, and the release carries an upload ZIP for a site that installs by hand. The template itself publishes no releases.
-
-**In a plugin made from this template:** replace `uamswp-infographic` and `UAMSWP_INFOGRAPHIC_VERSION` below with the plugin's own slug and constant, as [Renaming the template](Renaming-the-template.md) does everywhere else.
+**Before a release:** read the wiki pages against the release's code, rewrite any it leaves wrong, and set the footer's `Written against` line to the new version, in a change merged before the tag.
 
 ## Steps
 

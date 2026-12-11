@@ -17,9 +17,10 @@ Adds the Infographic block (`uamswp/infographic`). An editor enters numbers, lab
 == Installation ==
 
 1. Deploy the plugin folder to `/wp-content/plugins/`, or upload the release ZIP on the Plugins screen.
-2. Activate the plugin on the Plugins screen. On a multisite network, activate it for the network or for a single site.
+2. Activate the plugin on the Plugins screen. On a multisite network, activate it on the sites that use it.
+3. Insert the Infographic block, and set its source and "as of" date in the block settings.
 
 == Changelog ==
 
 = 0.1.0 =
-* First version.
+* First version: the Infographic block, with statistic tiles, bar charts as tables, an AP-style source line and a save lock while the source or date is missing.

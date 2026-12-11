@@ -1,33 +1,24 @@
 # UAMSWP Infographic
 
-A GitHub template for a new UAMS-Web WordPress plugin. A plugin made from it passes the shared WordPress standard on its first commit: PHP 8.2 floor, Pest 5 unit suite, PHPUnit 9.6 integration suite against a real WordPress, Rector, PHPStan, Pint, WordPress security sniffs, and a download that holds only what the plugin runs.
+A WordPress block plugin for UAMS sites. The **Infographic** block (`uamswp/infographic`) shows a unit's key numbers as statistic tiles and horizontal bar charts, with a source line and the date the numbers were true. Every number is live text and every chart is a real table, so screen readers, zoom, translation tools and search engines read exactly what sighted visitors see. It replaces infographic images, which give a screen reader nothing to read.
 
-This README covers what is in the template, creating a plugin from it, and the development commands. The rest of the documentation (renaming, task guides, reference and troubleshooting) is in the repository's wiki, published from [`docs/wiki/`](docs/wiki/Home.md).
+Editors' guides and the accessibility record are in the [wiki](https://github.com/UAMS-Web/uamswp-infographic/wiki), published from [`docs/wiki/`](docs/wiki/Home.md). The build spec is [`docs/SPEC.md`](docs/SPEC.md) and the build record is [`docs/STATUS.md`](docs/STATUS.md).
 
 ## What is in it
 
 | Path | Purpose |
 | --- | --- |
-| `uamswp-infographic.php` | The main file: full plugin header, direct-access guard, PHP floor guard, GPL notice. |
-| `includes/` | Namespaced code (`UAMSWeb\Infographic`) and a small autoloader, so a deployed branch needs no `vendor/`. |
-| `uninstall.php` | The one place data is removed. Multisite-aware. Activation and deactivation never delete data. |
-| `readme.txt` | WordPress.org-format readme. |
+| `uamswp-infographic.php` | The main file: plugin header, direct-access guard, PHP floor guard. |
+| `includes/` | Namespaced code (`UAMSWeb\Infographic`) and a small autoloader, so a deployed branch needs no `vendor/`. `Sanitizer`, `NumberFormat`, `ApDate`, `BarScale` and `InlineHtml` are pure PHP with no WordPress calls; `Renderer` turns the checked model into the template's view. |
+| `templates/infographic.php` | The block's markup. It escapes and prints, and computes nothing. |
+| `blocks/infographic/` | `block.json`, the editor script (no build step), the front-end and editor stylesheets. |
+| `uninstall.php` | Removes the version option. Block content stays in the posts. |
 | `languages/` | The `.pot` file. |
-| `tests/Unit/` | Pest 5 and Brain Monkey: no WordPress, no database. |
+| `tests/Unit/` | Pest and Brain Monkey: no WordPress, no database. |
 | `tests/Integration/` | PHPUnit 9.6 on `wp-phpunit`, with its own `composer.json`. |
-| `scripts/` | `build-zip.mjs` (upload ZIP), `check-download-archive.mjs` (keep-list check), `lint-floor.php` (floor lint). |
-| `docs/DECISIONS.md` | The decision log. |
-| `docs/wiki/` | The wiki's pages, published by `.github/workflows/publish-wiki.yml`. |
-
-## Create a plugin from this template
-
-1. On GitHub, choose **Use this template**, and name the new repository for the plugin. Make it public unless it must be private (see below).
-2. Rename the template's names, everywhere they appear: [Renaming the template](docs/wiki/Renaming-the-template.md) lists each name to find, what replaces it and where it appears, and the rules for choosing the plugin's namespace.
-3. Update the header's `Plugin URI` and `Description`, `readme.txt`, and this README. Delete the example `Settings` screen once the plugin has its own, keeping the pattern. Replace the placeholder under `## Credits` with the plugin's developers; the header's `Author` and `Author URI` stay as they are.
-   Keep the version constant read from the header (`get_file_data()` in the main file) so the release number is written once; `tests/Unit/PluginHeaderTest.php` ships with the template and holds the `Plugin URI` shape, the `Author` and `Author URI` values, a three-segment `Version`, and that single source. It finds the main file by its `Plugin Name:` header, so it needs no edit after the rename.
-4. Run `composer install` and `composer setup:integration`, then `composer test`, so the first commit is green.
-5. Onboard the plugin to the shared sync, which delivers the shared skills and rules (this template is not itself a sync target). The synced copy of the archive check can replace `scripts/check-download-archive.mjs`.
-6. Set the repository's visibility and checks (below), and require the `CI` check in a ruleset (not in a private repository while `RUN_REMOTE_CI` is off). `node .claude/skills/repository-settings/scripts/apply-repository-settings.mjs --profile plugin UAMS-Web/<repo>` prints the plan for the settings and the ruleset; add `--apply` once the owner has said yes.
+| `tests/Fixtures/` | Block attribute sets the suites and the accessibility check share. |
+| `tests/a11y/` | The axe-core, reflow and Auto-background check on rendered fixtures, and the keyboard-only editor pass. |
+| `docs/` | The spec, the build status, the decision log and the wiki pages. |
 
 ## Develop
 
@@ -42,7 +33,24 @@ composer test:phpcs                   # WordPress security sniffs
 composer test:refactor                # Rector, dry run
 composer check:archive                # the download holds only what the plugin runs
 npm ci && npm run spell               # cspell, with cspell.json and project-words.txt
-LINT_PHP=/path/to/php8.2 composer lint:floor   # parse shipped files on the floor PHP
+```
+
+### The accessibility check
+
+playwright-core and axe-core are not dependencies of the repository. Install them without saving, render the fixtures, then check the pages:
+
+```bash
+npm install --no-save playwright-core@1.66.0 axe-core@4.14.1
+php tests/a11y/render.php build/a11y ../uams-2020/assets/css/app.css   # theme stylesheet optional
+node tests/a11y/check.mjs build/a11y
+```
+
+`check.mjs` exits `0` only when every page has no violation and no horizontal scroll at 1280 and 320 pixels, and the planted low-contrast fixture is reported on every background. It uses Chrome from `CHROME_PATH`, or `google-chrome` on the path.
+
+The keyboard-only editor pass needs a disposable WordPress site with the plugin active, and an account on it:
+
+```bash
+IG_URL=http://localhost:8765 IG_USER=<user> IG_PASS=<password> node tests/a11y/editor.mjs
 ```
 
 ### The integration suite
@@ -51,13 +59,11 @@ It boots WordPress through `wp-phpunit` and **drops and rebuilds every table in 
 
 1. Create a database you can afford to lose: `mysql -u root -e 'CREATE DATABASE uamswp_infographic_tests'`.
 2. Check the plugin out inside a WordPress install (`wp-content/plugins/<slug>`), or point `WP_TESTS_ABSPATH` at a core copy: `wp core download --path=/tmp/wordpress --version=7.0.8`.
-3. Run `composer test:integration`. Set `WP_MULTISITE=1` to run it as a multisite. `WP_TESTS_DB_NAME`, `WP_TESTS_DB_USER`, `WP_TESTS_DB_PASSWORD` and `WP_TESTS_DB_HOST` override the defaults. The bootstrap refuses to run against the install's own database.
+3. Run `composer test:integration`. Set `WP_MULTISITE=1` to run it as a multisite. `WP_TESTS_DB_NAME`, `WP_TESTS_DB_USER`, `WP_TESTS_DB_PASSWORD` and `WP_TESTS_DB_HOST` override the defaults.
 
-## Public by default, and the switch for a private plugin
+## Continuous integration
 
-A plugin made from the template is **public** and runs its checks in GitHub Actions (`.github/workflows/ci.yml`), which calls the shared chain in `UAMS-Web/uams-ci-workflows`. [Continuous integration](docs/wiki/Continuous-integration.md) lists its jobs, the pins and the one check a ruleset requires.
-
-To make a plugin **private**, follow [Making a plugin private](docs/wiki/Making-a-plugin-private.md). Private repositories pay for Actions minutes, so `ci.yml` stays in place and runs the chain there only while the organization variable `RUN_REMOTE_CI` is `true`; otherwise the checks run with the shared local CI runner.
+The repository is public and runs its checks in GitHub Actions (`.github/workflows/ci.yml`), which calls the shared chain in `UAMS-Web/uams-ci-workflows`. [Continuous integration](docs/wiki/Continuous-integration.md) lists the jobs.
 
 ## Cut a release
 
@@ -65,7 +71,7 @@ To make a plugin **private**, follow [Making a plugin private](docs/wiki/Making-
 
 ## The download keep-list
 
-`.gitattributes` excludes everything from a branch download and names back only what the plugin runs, and `composer check:archive` and CI fail a change that ships anything else. [Adding a runtime folder](docs/wiki/Adding-a-runtime-folder.md) explains why and how to add a folder to it.
+`.gitattributes` excludes everything from a branch download and names back only what the plugin runs, and `composer check:archive` and CI fail a change that ships anything else. [Adding a runtime folder](docs/wiki/Adding-a-runtime-folder.md) explains how to add a folder.
 
 ## Credits
 
@@ -73,9 +79,7 @@ Developed and maintained by UAMS Web Services.
 
 Developers:
 
-- First Last
-
-A plugin made from the template replaces the placeholder with its own developers: a person with a merged commit on the default branch, by full name, in alphabetical order by surname. Bots and AI tools are not listed. The header names UAMS Web Services as the `Author` and not individual developers, and a fork of a third-party project keeps the upstream `Author` and `Author URI` and credits UAMS Web Services' changes here instead.
+- Brent Passmore
 
 ## License
 

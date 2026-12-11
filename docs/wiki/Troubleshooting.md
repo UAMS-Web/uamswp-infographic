@@ -1,8 +1,4 @@
-Written against v1.1.2.
-
 One entry per symptom, as you meet it: the message or behavior, its cause, and the fix.
-
-**In a plugin made from this template:** the messages below name the template's placeholders (`uamswp-infographic`, `UAMSWeb\Infographic`); after the rename they name the plugin's own. Add an entry for each problem the plugin's users meet.
 
 - [Refusing to run: the Integration suite's own Composer setup is not installed](#refusing-to-run-the-integration-suites-own-composer-setup-is-not-installed)
 - [Refusing to run: no WordPress at the path](#refusing-to-run-no-wordpress-at-the-path)
@@ -70,14 +66,6 @@ The plugin works in development and fails on a site, and the site's copy of the 
 **Cause:** the folder is not in the keep-list, so `git archive` leaves it out of the branch download and the release ZIP. The download-archive check reports files that should not ship; it does not report a runtime file that is missing.
 
 **Fix:** add the folder's two `-export-ignore` lines, as [Adding a runtime folder](Adding-a-runtime-folder.md) describes.
-
-## Class not found after the rename
-
-Activating the plugin, or loading any page once it is active, fails with a fatal error such as `Uncaught Error: Class "UAMSWeb\Example\Plugin" not found`.
-
-**Cause:** the namespace was renamed in the classes and the main file, and not in the prefix string of `includes/autoload.php`, so the autoloader ignores every class.
-
-**Fix:** set the prefix in `includes/autoload.php` to the new namespace, and keep it in step with `autoload-dev` in `composer.json`. See [Renaming the template](Renaming-the-template.md#3-change-the-autoloaders-prefix-too).
 
 ## The plugin requires PHP 8.2 or newer and has not loaded
 

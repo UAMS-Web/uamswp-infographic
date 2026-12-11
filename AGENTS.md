@@ -1,8 +1,9 @@
 # Agent notes
 
-This repository is a GitHub template for UAMS-Web WordPress plugins. It is not a sync target: the sync delivers shared skills and rules to a plugin once that plugin is onboarded.
+This repository is the UAMSWP Infographic plugin, made from `UAMS-Web/wordpress-plugin-template`. Its shared skills and rules arrived with the template; it is not yet onboarded to the shared sync.
 
-- Read `README.md` for the layout and commands, and `docs/DECISIONS.md` before changing a settled choice.
+- Read `README.md` for the layout and commands, `docs/SPEC.md` for what v1 does, `docs/STATUS.md` for what was checked, and `docs/DECISIONS.md` before changing a settled choice.
+- The data flow is one way: `block.json` attributes, `Sanitizer`, the model, `Renderer`, `templates/infographic.php`. Formatting and scaling live only in `NumberFormat`, `ApDate` and `BarScale`; the template computes nothing.
 - Everything the plugin runs is listed in the keep-list in `.gitattributes`. A new runtime folder needs its `-export-ignore` line, and `composer check:archive` must pass.
 - The unit suite (Pest) never loads WordPress. The integration suite (PHPUnit 9.6) has its own `composer.json` in `tests/Integration/` and drops its test database's tables on every run.
 

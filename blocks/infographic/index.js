@@ -283,7 +283,7 @@
 						withSize( {
 							id: id + '-value',
 							label: __( 'Value', 'uamswp-infographic' ),
-							help: __( 'Shown as typed: "1,652", "#1", "1 in 5", "$2.7 million".', 'uamswp-infographic' ),
+							help: __( 'Shown as typed: "1,652", "No. 1", "1 in 5", "$2.7 million".', 'uamswp-infographic' ),
 							value: text( tile.value ),
 							onChange: function ( value ) {
 								update( index, 'value', value );

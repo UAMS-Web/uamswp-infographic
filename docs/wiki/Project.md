@@ -1,6 +1,7 @@
-Where the template is developed, why it is the way it is, and how to report a problem.
+Where the plugin is developed, why it is the way it is, and how to report a problem. The plugin was created from `UAMS-Web/wordpress-plugin-template` on Dec. 11, 2026.
 
-**In a plugin made from this template:** replace `UAMS-Web/uamswp-infographic` in these links with the plugin's repository.
+- [Build spec](https://github.com/UAMS-Web/uamswp-infographic/blob/main/docs/SPEC.md): what v1 does and why, and what it leaves out.
+- [Build status](https://github.com/UAMS-Web/uamswp-infographic/blob/main/docs/STATUS.md): what was checked, how, and what is still open.
 
 - [Report a problem](https://github.com/UAMS-Web/uamswp-infographic/issues): an issue in the repository, with what happened and what you expected.
 - [Contributing](https://github.com/UAMS-Web/uamswp-infographic/blob/main/CONTRIBUTING.md): the path from an issue to a merged pull request, and the checks to run first.

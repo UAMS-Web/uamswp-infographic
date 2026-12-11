@@ -163,3 +163,13 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 **Rejected.** A rule keeping a namespace free of WordPress functions: every class here (`Plugin`, `Settings`) is WordPress glue by design, so there is nothing to protect. `toBeFinal`: both classes are already final, but a template author may reasonably want an extendable class. The chained form `arch('name')->expect(...)`: PHPStan reports `method.notFound` on it; the closure form with a statement body passes PHPStan and counts its assertions (a returned arrow function reported the test as risky).
 
 **Companion.** https://github.com/UAMS-Web/wordpress-plugin-template/issues/90
+
+## 2026-12-11 The Infographic block, v1, built from the spec (#2)
+
+**Decision.** The repository is the UAMSWP Infographic plugin, made from this template and built to `docs/SPEC.md`. Details the spec left open were settled this way: a tile with no value is dropped with a warning, like one with no label; a block with no heading renders no heading and leaves its `section` unlabeled; on the front end a block missing its source or date prints whichever part it has, and nothing when it has neither; the intro and tile details are cleaned by `InlineHtml` before the template's `wp_kses()`; values format with at most two decimal places; a percent over 100 draws a full-width bar. The editor's choices and limits come from PHP.
+
+**Why.** Each keeps the model honest or the page readable: a label with no number reads as broken; `aria-labelledby` pointing at nothing is worse than no label; saving is locked without a source or date, so the front-end fallback only shows for content saved some other way; cleaning in pure PHP lets the Unit suite check the allowed markup without WordPress, and `wp_kses()` still guards the output; limits defined once cannot drift between PHP and the editor.
+
+**Rejected.** A fallback heading such as "By the numbers" for a block with no heading: it would label the section with words the editor did not choose. Printing "Source not given" on the front end: open question 2's warn-only fallback, not its default. Keeping a separate list of limits in the editor script: two copies drift.
+
+**Companion.** https://github.com/UAMS-Web/uamswp-infographic/issues/2
