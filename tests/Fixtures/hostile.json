@@ -1,0 +1,34 @@
+{
+	"heading": "Hostile \"><script>alert(1)</script><img src=x onerror=alert(2)>",
+	"intro": "Intro <a href=\"javascript:alert(3)\" onclick=\"alert(4)\">link</a> <script>alert(5)</script>\"><script>alert(1)</script><img src=x onerror=alert(2)>",
+	"tiles": [
+		{
+			"value": "\"><script>alert(1)</script><img src=x onerror=alert(2)>",
+			"label": "label \"><script>alert(1)</script><img src=x onerror=alert(2)>",
+			"detail": "detail <em onmouseover=\"alert(6)\">em</em> \"><script>alert(1)</script><img src=x onerror=alert(2)>"
+		}
+	],
+	"charts": [
+		{
+			"title": "Title \"><script>alert(1)</script><img src=x onerror=alert(2)>",
+			"unit": "number",
+			"labelHeading": "\"><script>alert(1)</script><img src=x onerror=alert(2)>",
+			"valueHeading": "\"><script>alert(1)</script><img src=x onerror=alert(2)>",
+			"rows": [
+				{
+					"label": "Row \"><script>alert(1)</script><img src=x onerror=alert(2)>",
+					"value": 5,
+					"display": "\"><script>alert(1)</script><img src=x onerror=alert(2)>"
+				},
+				{
+					"label": "Row two",
+					"value": "3",
+					"display": ""
+				}
+			]
+		}
+	],
+	"sourceText": "Source \"><script>alert(1)</script><img src=x onerror=alert(2)>",
+	"sourceUrl": "https://example.com/\"><script>alert(7)</script>",
+	"asOf": "2026-12-11"
+}

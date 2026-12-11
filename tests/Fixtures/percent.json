@@ -1,0 +1,33 @@
+{
+	"heading": "Who our students are",
+	"tiles": [],
+	"charts": [
+		{
+			"title": "Students by home state",
+			"unit": "percent",
+			"sort": "entered",
+			"labelHeading": "Home state",
+			"valueHeading": "Share of students",
+			"rows": [
+				{
+					"label": "Arkansas",
+					"value": 56.2,
+					"display": ""
+				},
+				{
+					"label": "Texas",
+					"value": 40,
+					"display": ""
+				},
+				{
+					"label": "Other states",
+					"value": 3.8,
+					"display": ""
+				}
+			]
+		}
+	],
+	"sourceText": "UAMS Office of the Registrar",
+	"sourceUrl": "https://www.uams.edu/registrar/",
+	"asOf": "2026-12-11"
+}

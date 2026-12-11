@@ -31,6 +31,17 @@ final class Block
             dirname(UAMSWP_INFOGRAPHIC_FILE).'/blocks/infographic',
             ['render_callback' => [self::class, 'render']]
         );
+
+        // block.json gives a file stylesheet no version of its own, so WordPress would version it
+        // by the WordPress release. Version it by file time, so a changed stylesheet is never served stale.
+        foreach (['style' => 'style.css', 'editor-style' => 'editor.css'] as $suffix => $file) {
+            $handle = 'uamswp-infographic-'.$suffix;
+            $path = dirname(UAMSWP_INFOGRAPHIC_FILE).'/blocks/infographic/'.$file;
+
+            if (isset(wp_styles()->registered[$handle]) && is_readable($path)) {
+                wp_styles()->registered[$handle]->ver = (string) filemtime($path);
+            }
+        }
     }
 
     /**
@@ -40,6 +51,32 @@ final class Block
      */
     public static function render(array $attributes): string
     {
-        return '';
+        $result = Sanitizer::sanitize($attributes);
+        $id = wp_unique_id('uamswp-ig-');
+        $wrapper = Renderer::wrapper($result['infographic'], $id);
+        $anchor = is_string($attributes['anchor'] ?? null) ? sanitize_html_class($attributes['anchor']) : '';
+
+        if ($anchor !== '') {
+            $wrapper['id'] = $anchor;
+        }
+
+        return Renderer::render(
+            $result['infographic'],
+            $result['warnings'],
+            $id,
+            get_block_wrapper_attributes($wrapper),
+            self::is_editor_preview()
+        );
+    }
+
+    /**
+     * Whether the block is being rendered for the editor's preview, where warnings are shown.
+     *
+     * The preview comes from the block renderer REST endpoint, which only
+     * people who can edit posts may call. Visitors never see a warning.
+     */
+    public static function is_editor_preview(): bool
+    {
+        return wp_is_serving_rest_request() && current_user_can('edit_posts');
     }
 }

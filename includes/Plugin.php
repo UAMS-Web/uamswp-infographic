@@ -19,6 +19,8 @@ final class Plugin
     {
         add_action('init', [self::class, 'load_textdomain']);
         add_action('init', [Block::class, 'register']);
+        add_filter('allowed_block_types_all', [Module::class, 'allow_on_templates'], 120, 2);
+        add_action('after_setup_theme', [Module::class, 'allow_on_legacy_templates']);
     }
 
     /**

@@ -1,0 +1,48 @@
+<?php
+
+/**
+ * UAMSWeb\Infographic\ApDate: gate case 5.
+ *
+ * @see includes/ApDate.php
+ */
+
+declare(strict_types=1);
+
+use UAMSWeb\Infographic\ApDate;
+
+it('writes a date with a day in AP style', function (string $value, string $expected): void {
+    expect(ApDate::format($value))->toBe($expected);
+})->with([
+    ['2026-09-03', 'Sept. 3, 2026'],
+    ['2026-05-01', 'May 1, 2026'],
+    ['2026-03-15', 'March 15, 2026'],
+    ['2026-02-09', 'Feb. 9, 2026'],
+    ['2026-01-31', 'Jan. 31, 2026'],
+    ['2026-04-30', 'April 30, 2026'],
+    ['2026-06-30', 'June 30, 2026'],
+    ['2026-07-04', 'July 4, 2026'],
+    ['2026-08-01', 'Aug. 1, 2026'],
+    ['2026-10-10', 'Oct. 10, 2026'],
+    ['2026-11-26', 'Nov. 26, 2026'],
+    ['2026-12-11', 'Dec. 11, 2026'],
+    ['2028-02-29', 'Feb. 29, 2028'],
+]);
+
+it('spells out a month with no day', function (string $value, string $expected): void {
+    expect(ApDate::format($value))->toBe($expected);
+})->with([
+    ['2026-12', 'December 2026'],
+    ['2026-09', 'September 2026'],
+    ['2026-02', 'February 2026'],
+    ['2026-03', 'March 2026'],
+]);
+
+it('rejects a value that is not a real date or month', function (string $value): void {
+    expect(ApDate::format($value))->toBeNull()
+        ->and(ApDate::normalize($value))->toBeNull();
+})->with(['2026-13-01', 'soon', '2026-02-30', '2026-02-29', '2026-00', '2026-13', '26-09-03', '2026-9-3', '', '2026-09-03T00:00']);
+
+it('normalizes a valid value and trims spaces around it', function (): void {
+    expect(ApDate::normalize(' 2026-09-03 '))->toBe('2026-09-03')
+        ->and(ApDate::normalize('2026-12'))->toBe('2026-12');
+});

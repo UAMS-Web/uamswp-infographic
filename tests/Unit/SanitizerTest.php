@@ -1,0 +1,164 @@
+<?php
+
+/**
+ * UAMSWeb\Infographic\Sanitizer: gate case 6 and the rules behind it.
+ *
+ * @see includes/Sanitizer.php
+ */
+
+declare(strict_types=1);
+
+use UAMSWeb\Infographic\Model\Warning;
+use UAMSWeb\Infographic\Sanitizer;
+
+/**
+ * The warning codes in a result, in order.
+ *
+ * @param  array{warnings: list<Warning>}  $result
+ * @return list<string>
+ */
+function warning_codes(array $result): array
+{
+    return array_map(static fn (Warning $warning): string => $warning->code, $result['warnings']);
+}
+
+it('keeps 8 tiles, 3 charts and 12 rows, with one warning per item dropped', function (): void {
+    $result = Sanitizer::sanitize(load_fixture('limits'));
+    $infographic = $result['infographic'];
+
+    expect($infographic->tiles)->toHaveCount(8)
+        ->and($infographic->tiles[7]->label)->toBe('Tile 8')
+        ->and($infographic->charts)->toHaveCount(3)
+        ->and(array_map(static fn ($chart): string => $chart->title, $infographic->charts))->toBe(['Long chart', 'Chart two', 'Chart three'])
+        ->and($infographic->charts[0]->rows)->toHaveCount(12)
+        ->and($infographic->charts[0]->rows[11]->label)->toBe('Long chart row 12')
+        ->and(warning_codes($result))->toBe([
+            Warning::TOO_MANY_TILES, Warning::TOO_MANY_TILES,
+            Warning::TOO_MANY_ROWS, Warning::TOO_MANY_ROWS,
+            Warning::TOO_MANY_CHARTS,
+        ])
+        ->and($result['warnings'][0]->args)->toBe(['Tile 9', 8])
+        ->and($result['warnings'][3]->args)->toBe(['Long chart', 'Long chart row 14', 12])
+        ->and($result['warnings'][4]->args)->toBe(['Chart four', 3]);
+});
+
+it('drops each invalid item with a warning, and none of the dropped values survive', function (): void {
+    $result = Sanitizer::sanitize(load_fixture('invalid'));
+    $infographic = $result['infographic'];
+
+    expect($infographic->tiles)->toHaveCount(1)
+        ->and($infographic->tiles[0]->label)->toBe('valid tile')
+        ->and($infographic->charts)->toHaveCount(1)
+        ->and(array_map(static fn ($row): string => $row->label, $infographic->charts[0]->rows))->toBe(['Good one', 'Good two'])
+        ->and($infographic->charts[0]->rows[1]->value)->toBe(1200.0)
+        ->and($infographic->charts[0]->unit)->toBe('number')
+        ->and($infographic->charts[0]->sort)->toBe('entered')
+        ->and($infographic->heading_level)->toBe(2)
+        ->and($infographic->source->url)->toBe('')
+        ->and($infographic->source->as_of)->toBe('')
+        ->and($infographic->background)->toBe('bg-auto')
+        ->and($infographic->width)->toBe('wide')
+        ->and(warning_codes($result))->toBe([
+            Warning::TILE_NO_LABEL,
+            Warning::ROW_BAD_VALUE, Warning::ROW_BAD_VALUE, Warning::ROW_NO_LABEL,
+            Warning::CHART_NO_TITLE,
+            Warning::URL_INVALID, Warning::DATE_INVALID,
+        ]);
+
+    expect(serialize($infographic))->not->toContain('PLANTED')
+        ->and(serialize($infographic))->not->toContain('-5');
+});
+
+it('drops a chart left with fewer than two rows', function (): void {
+    $result = Sanitizer::sanitize([
+        'heading' => 'H',
+        'charts' => [['title' => 'One row', 'rows' => [['label' => 'a', 'value' => 1], ['label' => '', 'value' => 2]]]],
+        'sourceText' => 'S',
+        'asOf' => '2026-12',
+    ]);
+
+    expect($result['infographic']->charts)->toBe([])
+        ->and(warning_codes($result))->toBe([Warning::ROW_NO_LABEL, Warning::CHART_TOO_FEW_ROWS, Warning::EMPTY]);
+});
+
+it('checks items before applying the limit, so an invalid tile does not take a place', function (): void {
+    $tiles = array_map(static fn (int $i): array => ['value' => (string) $i, 'label' => 'T'.$i], range(1, 8));
+    array_unshift($tiles, ['value' => '0', 'label' => '']);
+
+    $result = Sanitizer::sanitize(['tiles' => $tiles]);
+
+    expect($result['infographic']->tiles)->toHaveCount(8)
+        ->and(warning_codes($result))->not->toContain(Warning::TOO_MANY_TILES);
+});
+
+it('drops a tile with no value', function (): void {
+    $result = Sanitizer::sanitize(['tiles' => [['value' => ' ', 'label' => 'programs']]]);
+
+    expect($result['infographic']->tiles)->toBe([])
+        ->and(warning_codes($result))->toContain(Warning::TILE_NO_VALUE);
+});
+
+it('warns about a missing heading, source, date and content', function (): void {
+    expect(warning_codes(Sanitizer::sanitize([])))->toBe([
+        Warning::SOURCE_MISSING, Warning::DATE_MISSING, Warning::HEADING_MISSING, Warning::EMPTY,
+    ]);
+});
+
+it('accepts a heading level from 2 to 5 and falls back to 2', function (mixed $level, int $expected): void {
+    expect(Sanitizer::sanitize(['headingLevel' => $level])['infographic']->heading_level)->toBe($expected);
+})->with([[2, 2], [5, 5], ['3', 3], [1, 2], [6, 2], ['h3', 2], [null, 2], [3.0, 2]]);
+
+it('strips tags from plain-text fields and keeps inline tags in the intro and details', function (): void {
+    $infographic = Sanitizer::sanitize([
+        'heading' => '<b>Bold</b>   heading',
+        'intro' => 'An <em>intro</em><script>x</script>',
+        'tiles' => [['value' => '<i>62</i>', 'label' => 'programs', 'detail' => '<strong>six</strong> colleges']],
+    ])['infographic'];
+
+    expect($infographic->heading)->toBe('Bold heading')
+        ->and($infographic->intro)->toBe('An <em>intro</em>')
+        ->and($infographic->tiles[0]->value)->toBe('62')
+        ->and($infographic->tiles[0]->detail)->toBe('<strong>six</strong> colleges');
+});
+
+it('keeps an http or https source link and drops any other', function (string $url, string $expected): void {
+    expect(Sanitizer::sanitize(['sourceUrl' => $url])['infographic']->source->url)->toBe($expected);
+})->with([
+    ['https://www.uams.edu/registrar/', 'https://www.uams.edu/registrar/'],
+    ['http://www.uams.edu/', 'http://www.uams.edu/'],
+    ['javascript:alert(1)', ''],
+    ['ftp://files.example/', ''],
+    ['/registrar/', ''],
+    ['https://', ''],
+    ['https://x.example/"><script>', ''],
+]);
+
+it('ignores attributes of the wrong type', function (): void {
+    $result = Sanitizer::sanitize([
+        'heading' => ['array'],
+        'tiles' => 'not a list',
+        'charts' => [null, 'x', 5],
+        'hideHeading' => 'yes',
+        'backgroundColor' => 7,
+    ]);
+
+    expect($result['infographic']->heading)->toBe('')
+        ->and($result['infographic']->tiles)->toBe([])
+        ->and($result['infographic']->charts)->toBe([])
+        ->and($result['infographic']->hide_heading)->toBeFalse()
+        ->and($result['infographic']->background)->toBe('bg-auto');
+});
+
+it('reads numeric text and rejects negative, infinite and non-numeric values', function (mixed $value, ?float $expected): void {
+    $rows = [['label' => 'a', 'value' => $value], ['label' => 'b', 'value' => 1]];
+    $charts = Sanitizer::sanitize(['charts' => [['title' => 'T', 'rows' => $rows]]])['infographic']->charts;
+
+    if ($expected === null) {
+        expect($charts)->toBe([]);
+    } else {
+        expect($charts[0]->rows[0]->value)->toBe($expected);
+    }
+})->with([
+    [7, 7.0], [7.5, 7.5], ['1,652', 1652.0], [' 12 ', 12.0], ['0', 0.0],
+    [-1, null], ['-1', null], ['twelve', null], [INF, null], [true, null], [null, null], ['', null],
+]);

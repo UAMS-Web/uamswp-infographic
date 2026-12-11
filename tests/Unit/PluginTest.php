@@ -8,8 +8,10 @@
 
 declare(strict_types=1);
 
+use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use UAMSWeb\Infographic\Block;
+use UAMSWeb\Infographic\Module;
 use UAMSWeb\Infographic\Plugin;
 
 use function Brain\Monkey\Actions\expectAdded;
@@ -24,6 +26,8 @@ beforeEach(function (): void {
 it('registers its hooks on boot', function (): void {
     expectAdded('init')->once()->with([Plugin::class, 'load_textdomain']);
     expectAdded('init')->once()->with([Block::class, 'register']);
+    expectAdded('after_setup_theme')->once()->with([Module::class, 'allow_on_legacy_templates']);
+    Filters\expectAdded('allowed_block_types_all')->once()->with([Module::class, 'allow_on_templates'], 120, 2);
 
     Plugin::boot();
 });

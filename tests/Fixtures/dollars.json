@@ -1,0 +1,39 @@
+{
+	"heading": "Research funding",
+	"tiles": [
+		{
+			"value": "$2.7 million",
+			"label": "in new grants this year",
+			"detail": ""
+		}
+	],
+	"charts": [
+		{
+			"title": "Funding by source",
+			"unit": "dollars",
+			"sort": "descending",
+			"labelHeading": "Source",
+			"valueHeading": "Amount",
+			"rows": [
+				{
+					"label": "State",
+					"value": 450000,
+					"display": ""
+				},
+				{
+					"label": "Federal",
+					"value": 2700000,
+					"display": "$2.7 million"
+				},
+				{
+					"label": "Private foundations",
+					"value": 1250000,
+					"display": ""
+				}
+			]
+		}
+	],
+	"sourceText": "UAMS Office of the Registrar",
+	"sourceUrl": "https://www.uams.edu/registrar/",
+	"asOf": "2026-12-11"
+}

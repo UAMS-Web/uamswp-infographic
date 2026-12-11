@@ -19,6 +19,7 @@ beforeEach(function (): void {
 });
 
 it('registers the block from its block.json with a render callback', function (): void {
+    Functions\when('wp_styles')->justReturn((object) ['registered' => []]);
     Functions\expect('register_block_type')
         ->once()
         ->with('/plugins/uamswp-infographic/blocks/infographic', ['render_callback' => [Block::class, 'render']]);
@@ -36,3 +37,33 @@ it('declares the block name block.json declares', function (): void {
             'sourceText', 'sourceUrl', 'asOf', 'backgroundColor', 'contentWidth',
         ]);
 });
+
+it('renders through the Sanitizer and Renderer, with the wrapper attributes WordPress builds', function (): void {
+    stub_wordpress_output();
+    Functions\expect('wp_unique_id')->once()->with('uamswp-ig-')->andReturn('uamswp-ig-7');
+    Functions\when('sanitize_html_class')->returnArg();
+    Functions\when('wp_is_serving_rest_request')->justReturn(false);
+    Functions\when('current_user_can')->justReturn(true);
+    Functions\expect('get_block_wrapper_attributes')
+        ->once()
+        ->with(['class' => 'uamswp-ig uams-module alignfull bg-gray uamswp-ig--wide', 'aria-labelledby' => 'uamswp-ig-7-h', 'id' => 'stats'])
+        ->andReturn('class="wp-block-uamswp-infographic uamswp-ig" id="stats" aria-labelledby="uamswp-ig-7-h"');
+
+    $html = Block::render(['anchor' => 'stats'] + load_fixture('basic'));
+
+    expect($html)->toContain('<section class="wp-block-uamswp-infographic uamswp-ig" id="stats" aria-labelledby="uamswp-ig-7-h">')
+        ->and($html)->toContain('id="uamswp-ig-7-h"')
+        ->and($html)->toContain('id="uamswp-ig-7-c1"')
+        ->and($html)->not->toContain('uamswp-ig__warnings');
+});
+
+it('shows warnings only in a REST render for someone who can edit posts', function (bool $rest, bool $can_edit, bool $shown): void {
+    Functions\when('wp_is_serving_rest_request')->justReturn($rest);
+    Functions\when('current_user_can')->justReturn($can_edit);
+
+    expect(Block::is_editor_preview())->toBe($shown);
+})->with([
+    'editor preview' => [true, true, true],
+    'REST, no edit rights' => [true, false, false],
+    'front end, editor logged in' => [false, true, false],
+]);

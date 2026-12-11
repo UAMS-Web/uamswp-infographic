@@ -1,0 +1,58 @@
+{
+	"heading": "Graduate education at a glance",
+	"headingLevel": 2,
+	"intro": "Our programs by the numbers, for the <strong>2026-27</strong> academic year.",
+	"tiles": [
+		{
+			"value": "62",
+			"label": "programs",
+			"detail": "across six colleges"
+		},
+		{
+			"value": "1,652",
+			"label": "students enrolled",
+			"detail": ""
+		},
+		{
+			"value": "#1",
+			"label": "health sciences university in Arkansas",
+			"detail": "by enrollment"
+		},
+		{
+			"value": "1 in 5",
+			"label": "Arkansas physicians trained here",
+			"detail": ""
+		}
+	],
+	"charts": [
+		{
+			"title": "Programs by college",
+			"unit": "number",
+			"sort": "entered",
+			"labelHeading": "College",
+			"valueHeading": "Programs",
+			"rows": [
+				{
+					"label": "College of Public Health",
+					"value": 19,
+					"display": ""
+				},
+				{
+					"label": "College of Health Professions",
+					"value": 17,
+					"display": ""
+				},
+				{
+					"label": "Graduate School",
+					"value": 15,
+					"display": ""
+				}
+			]
+		}
+	],
+	"sourceText": "UAMS Office of the Registrar",
+	"sourceUrl": "https://www.uams.edu/registrar/",
+	"asOf": "2026-12-11",
+	"backgroundColor": "bg-gray",
+	"contentWidth": "wide"
+}
