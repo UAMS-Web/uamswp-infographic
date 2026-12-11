@@ -10,8 +10,11 @@ declare(strict_types=1);
 use UAMSWeb\Infographic\Model\Tile;
 use UAMSWeb\Infographic\Renderer;
 
+// PHP reports __DIR__ with the platform's separator (a backslash on Windows); the
+// mapping itself always appends forward slashes, and that part is compared exactly.
 it('maps a plugin class to its file under includes/', function (string $class, string $file): void {
-    expect(uamswp_infographic_class_file($class))->toBe(dirname(__DIR__, 2).'/includes/'.$file);
+    expect(uamswp_infographic_class_file($class))
+        ->toBe(dirname(__DIR__, 2).DIRECTORY_SEPARATOR.'includes/'.$file);
 })->with([
     'top level' => [Renderer::class, 'Renderer.php'],
     'a sub-namespace' => [Tile::class, 'Model/Tile.php'],
@@ -30,7 +33,8 @@ it('registers an autoloader, defined in includes/autoload.php, that loads nothin
     $loaders = array_values(array_filter(
         spl_autoload_functions(),
         static fn (callable $loader): bool => $loader instanceof Closure
-            && (new ReflectionFunction($loader))->getFileName() === dirname(__DIR__, 2).'/includes/autoload.php'
+            && (new ReflectionFunction($loader))->getFileName()
+                === dirname(__DIR__, 2).DIRECTORY_SEPARATOR.'includes'.DIRECTORY_SEPARATOR.'autoload.php'
     ));
 
     expect($loaders)->toHaveCount(1);

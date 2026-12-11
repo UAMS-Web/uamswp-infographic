@@ -62,9 +62,7 @@ final class InlineHtml
             }
         }
 
-        while ($open !== []) {
-            self::close($root, $open);
-        }
+        self::close_from($root, $open, 0);
 
         return trim($root);
     }
@@ -113,28 +111,33 @@ final class InlineHtml
             return;
         }
 
-        if (! in_array($name, array_column($open, 'tag'), true)) {
-            return;
-        }
+        // Tag names begin with a letter, so no two compare as numbers and a loose search finds the same positions.
+        // @pest-mutate-ignore: TrueToFalse
+        $positions = array_keys(array_column($open, 'tag'), $name, true);
 
-        do {
-            $closed = $open[count($open) - 1]['tag'];
-            self::close($root, $open);
-        } while ($closed !== $name);
+        if ($positions !== []) {
+            self::close_from($root, $open, $positions[count($positions) - 1]);
+        }
     }
 
     /**
-     * Close the innermost open element, adding its cleaned markup to its parent or the result.
+     * Close the open element at a position and every element opened inside it, innermost first,
+     * adding their cleaned markup to the element that stays open around them, or to the result.
+     *
+     * The elements are taken off the stack before the loop, so it runs once per element whatever
+     * happens inside it: a loop that tested the stack could run forever if a change stopped it shrinking.
      *
      * @param  list<array{tag: string, href: ?string, out: string}>  $open
      */
-    private static function close(string &$root, array &$open): void
+    private static function close_from(string &$root, array &$open, int $at): void
     {
-        $element = array_pop($open);
+        $markup = '';
 
-        if ($element !== null) {
-            self::append($root, $open, self::render($element['tag'], $element['href'], $element['out']));
+        foreach (array_reverse(array_splice($open, $at)) as $element) {
+            $markup = self::render($element['tag'], $element['href'], $element['out'].$markup);
         }
+
+        self::append($root, $open, $markup);
     }
 
     /**

@@ -56,7 +56,13 @@ it('offers wp_kses() the same allowance it keeps', function (): void {
 
 it('closes what is left open, and matches tags whatever their case', function (): void {
     expect(InlineHtml::clean('<STRONG>bold</Strong> and <em>open'))->toBe('<strong>bold</strong> and <em>open</em>')
-        ->and(InlineHtml::clean('<strong><em>both</em>'))->toBe('<strong><em>both</em></strong>');
+        ->and(InlineHtml::clean('<strong><em>both</em>'))->toBe('<strong><em>both</em></strong>')
+        ->and(InlineHtml::clean('a <strong>b <em>c'))->toBe('a <strong>b <em>c</em></strong>');
+});
+
+it('closes the nearest open element of a name, not an outer one', function (): void {
+    expect(InlineHtml::clean('<strong>a<em>b<strong>c</strong>d</em>e</strong>f'))
+        ->toBe('<strong>a<em>b<strong>c</strong>d</em>e</strong>f');
 });
 
 it('closes the elements opened inside one that closes first', function (): void {
