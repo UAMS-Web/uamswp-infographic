@@ -1,4 +1,4 @@
-# UAMS Plugin Template
+# UAMSWP Infographic
 
 A GitHub template for a new UAMS-Web WordPress plugin. A plugin made from it passes the shared WordPress standard on its first commit: PHP 8.2 floor, Pest 5 unit suite, PHPUnit 9.6 integration suite against a real WordPress, Rector, PHPStan, Pint, WordPress security sniffs, and a download that holds only what the plugin runs.
 
@@ -8,8 +8,8 @@ This README covers what is in the template, creating a plugin from it, and the d
 
 | Path | Purpose |
 | --- | --- |
-| `uams-plugin-template.php` | The main file: full plugin header, direct-access guard, PHP floor guard, GPL notice. |
-| `includes/` | Namespaced code (`UAMSWeb\PluginTemplate`) and a small autoloader, so a deployed branch needs no `vendor/`. `Settings` is a worked example of a capability check, a nonce, sanitized input and escaped output. |
+| `uamswp-infographic.php` | The main file: full plugin header, direct-access guard, PHP floor guard, GPL notice. |
+| `includes/` | Namespaced code (`UAMSWeb\Infographic`) and a small autoloader, so a deployed branch needs no `vendor/`. |
 | `uninstall.php` | The one place data is removed. Multisite-aware. Activation and deactivation never delete data. |
 | `readme.txt` | WordPress.org-format readme. |
 | `languages/` | The `.pot` file. |
@@ -49,7 +49,7 @@ LINT_PHP=/path/to/php8.2 composer lint:floor   # parse shipped files on the floo
 
 It boots WordPress through `wp-phpunit` and **drops and rebuilds every table in its test database**.
 
-1. Create a database you can afford to lose: `mysql -u root -e 'CREATE DATABASE uams_plugin_template_tests'`.
+1. Create a database you can afford to lose: `mysql -u root -e 'CREATE DATABASE uamswp_infographic_tests'`.
 2. Check the plugin out inside a WordPress install (`wp-content/plugins/<slug>`), or point `WP_TESTS_ABSPATH` at a core copy: `wp core download --path=/tmp/wordpress --version=7.0.8`.
 3. Run `composer test:integration`. Set `WP_MULTISITE=1` to run it as a multisite. `WP_TESTS_DB_NAME`, `WP_TESTS_DB_USER`, `WP_TESTS_DB_PASSWORD` and `WP_TESTS_DB_HOST` override the defaults. The bootstrap refuses to run against the install's own database.
 

@@ -1,12 +1,12 @@
-The UAMS Plugin Template is the starting point for a UAMS-Web WordPress plugin. A plugin made from it passes the shared WordPress standard on its first commit.
+The UAMSWP Infographic is the starting point for a UAMS-Web WordPress plugin. A plugin made from it passes the shared WordPress standard on its first commit.
 
-This wiki holds the long-form documentation: renaming the template, the task guides, the reference and troubleshooting. The [README](https://github.com/UAMS-Web/wordpress-plugin-template#readme) keeps the overview, what is in the repository, how to create a plugin from the template, and the development commands.
+This wiki holds the long-form documentation: renaming the template, the task guides, the reference and troubleshooting. The [README](https://github.com/UAMS-Web/uamswp-infographic#readme) keeps the overview, what is in the repository, how to create a plugin from the template, and the development commands.
 
 **In a plugin made from this template:** these pages arrive with it in `docs/wiki/`. Replace this paragraph and the one above with what the plugin does and who it is for, delete [Renaming the template](Renaming-the-template.md) once the rename is done, and keep the other pages as a starting point: each one says which parts a new plugin replaces. Keep Home, the sidebar and the footer listing the same pages under the same labels.
 
 ## Getting started
 
-- [Create a plugin from this template (README)](https://github.com/UAMS-Web/wordpress-plugin-template#create-a-plugin-from-this-template): the steps from **Use this template** to a green first commit.
+- [Create a plugin from this template (README)](https://github.com/UAMS-Web/uamswp-infographic#create-a-plugin-from-this-template): the steps from **Use this template** to a green first commit.
 - [Renaming the template](Renaming-the-template.md): every name to replace, and the rules for choosing the namespace.
 
 ## Guides

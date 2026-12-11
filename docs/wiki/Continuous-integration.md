@@ -24,8 +24,8 @@ The setup action (`.github/actions/setup/action.yml`) installs the integration s
 
 ## Required checks
 
-A ruleset on `main` requires three contexts: `CI`, and the two pull-request body checks, `Attribution footer` and `Closing keywords`. A private repository with `RUN_REMOTE_CI` off does not require `CI`; see [Making a plugin private](Making-a-plugin-private.md). Because only `CI` names this workflow, adding or renaming a job needs no ruleset edit. Step 6 of [Create a plugin from this template (README)](https://github.com/UAMS-Web/wordpress-plugin-template#create-a-plugin-from-this-template) sets the ruleset up for a new plugin.
+A ruleset on `main` requires three contexts: `CI`, and the two pull-request body checks, `Attribution footer` and `Closing keywords`. A private repository with `RUN_REMOTE_CI` off does not require `CI`; see [Making a plugin private](Making-a-plugin-private.md). Because only `CI` names this workflow, adding or renaming a job needs no ruleset edit. Step 6 of [Create a plugin from this template (README)](https://github.com/UAMS-Web/uamswp-infographic#create-a-plugin-from-this-template) sets the ruleset up for a new plugin.
 
 ## Background
 
-The [decision log](https://github.com/UAMS-Web/wordpress-plugin-template/blob/main/docs/DECISIONS.md) records why the chain is shared, why `integration` stays beside it, and why one aggregate check is required instead of each job.
+The [decision log](https://github.com/UAMS-Web/uamswp-infographic/blob/main/docs/DECISIONS.md) records why the chain is shared, why `integration` stays beside it, and why one aggregate check is required instead of each job.

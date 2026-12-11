@@ -11,11 +11,15 @@
 # change that ships anything else.
 /* export-ignore
 /.* export-ignore
-/uams-plugin-template.php -export-ignore
+/uamswp-infographic.php -export-ignore
 /uninstall.php -export-ignore
 /readme.txt -export-ignore
 /LICENSE -export-ignore
+/blocks -export-ignore
+/blocks/** -export-ignore
 /includes -export-ignore
 /includes/** -export-ignore
 /languages -export-ignore
 /languages/** -export-ignore
+/templates -export-ignore
+/templates/** -export-ignore
