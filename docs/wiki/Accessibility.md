@@ -1,0 +1,39 @@
+The block exists so that a unit's numbers reach every visitor. An infographic posted as an image fails WCAG 2.1 success criterion 1.4.5, which asks that "if the technologies being used can achieve the visual presentation, text is used to convey information rather than images of text." This block presents the same numbers as live text and tables.
+
+## What the block does
+
+| WCAG 2.1 | What the block does |
+| --- | --- |
+| 1.1.1 Non-text content | No images of data. The bars are decoration hidden from screen readers; each row's value is text beside its bar. |
+| 1.3.1 Info and relationships | The block is a `section` named by its heading, even when the heading is hidden visually. Tiles are a list. Each chart is a `figure` with a caption and a table: a row header per row and column headers named in the editor. |
+| 1.3.2 Meaningful sequence | Each tile reads value, then label, then detail: "62 programs". |
+| 1.4.1 Use of color | Bar length is never the only carrier of a value, and no meaning is given by color. |
+| 1.4.3 Contrast | Text is Cardinal #9D2235, #212121 or #5D5B5C, each above 4.5:1 on white and on the theme gray #FAF8F9. |
+| 1.4.10 Reflow | At 320 CSS pixels, tiles stack in one column and each chart row puts its label above its bar. The chart layout follows the block's own width, so it also reflows in the 630px Content width. |
+| 1.4.11 Non-text contrast | Bars are Cardinal on white or gray. In forced colors, bars draw in the system text color so they stay visible. |
+| 2.4.6 Headings and labels | The editor chooses the heading level (H2 to H5) to match the page outline. Chart titles are captions, not headings. |
+| 2.4.4 Link purpose | The source link's text is the source's name. |
+| Editor | Every control is a core WordPress control with a visible label. Add, move and remove are buttons whose names include the item ("Move up: students enrolled"). After a remove, focus goes to the previous item, or to the add button. |
+
+The block uses no JavaScript on the front end and no animation.
+
+## How it was checked
+
+These checks ran on Dec. 11, 2026, for v0.1.0, in Google Chrome for Testing 158 on Linux. macOS and Windows browsers are not yet checked.
+
+- **axe-core 4.14.1** with the WCAG 2.0, 2.1 and 2.2 A and AA rules, on 10 sample blocks (basic, percent, dollars, limits, invalid input, month date, empty, long text, hostile input and a planted failure) on White, Gray and Auto, at 1280 and 320 pixels. Under the UAMS 2020 theme's stylesheet (theme 1.10.3) and under the block's own stylesheet alone: no violations. The planted low-contrast label was reported every time, which shows the check can fail.
+- **Reflow:** no page scrolls sideways at 320 pixels.
+- **Auto background:** between two theme Section blocks, an Auto block alternates with both, after a White, a Gray or an Auto Section.
+- **Keyboard:** the editor was driven with the keyboard alone through adding, moving and removing tiles, charts and rows, and setting the source and date. Focus was never lost.
+- **axe-core in the editor:** no violations in the block's editing form or its sidebar.
+
+The scripts are in the repository's `tests/a11y/` folder.
+
+## Still to check by hand before wide use
+
+- NVDA or JAWS on Windows, and VoiceOver on macOS and iOS, reading a page with the block.
+- 200% and 400% browser zoom.
+- Windows forced colors (High Contrast).
+- A real unit's numbers on a UAMS 2020 theme page, at Wide and Content widths, on all three backgrounds.
+
+Record the results here when they are done.

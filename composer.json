@@ -1,6 +1,6 @@
 {
-    "name": "uams-web/uams-plugin-template",
-    "description": "The starting point for a UAMS-Web WordPress plugin.",
+    "name": "uams-web/uamswp-infographic",
+    "description": "An accessible infographic block for UAMS WordPress sites.",
     "type": "wordpress-plugin",
     "license": "GPL-3.0-or-later",
     "require": {
@@ -19,8 +19,8 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "UAMSWeb\\PluginTemplate\\": "includes/",
-            "UAMSWeb\\PluginTemplate\\Tests\\": "tests/"
+            "UAMSWeb\\Infographic\\": "includes/",
+            "UAMSWeb\\Infographic\\Tests\\": "tests/"
         }
     },
     "config": {

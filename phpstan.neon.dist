@@ -15,14 +15,18 @@ parameters:
 
     paths:
         - includes
+        - blocks
         - tests
-        - uams-plugin-template.php
+        - uamswp-infographic.php
         - uninstall.php
 
     # The Integration suite's own Composer setup is not this repository's code.
+    # The a11y harness redefines WordPress' escaping and translation
+    # functions as plain shims, which the WordPress stubs already declare.
     excludePaths:
         analyse:
             - tests/Integration/vendor
+            - tests/a11y
 
     # WordPress' test classes ship with wp-phpunit, not with WordPress.
     # Needs `composer setup:integration` to have run.
@@ -53,4 +57,4 @@ parameters:
         # downgraded underneath an already-active plugin.
         -
             identifier: if.alwaysFalse
-            path: uams-plugin-template.php
+            path: uamswp-infographic.php

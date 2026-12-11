@@ -1,24 +1,24 @@
-Written against v1.1.2.
-
 The plugin needs a new folder at run time (`assets/`, `templates/`, a committed library), and it has to reach the sites that install the plugin.
-
-**In a plugin made from this template:** the keep-list below names the main file `uams-plugin-template.php`; after the rename it names the plugin's own main file. Add each runtime folder the plugin ships to the example.
 
 ## Why the download needs a keep-list
 
-Sites install a branch download through WP Pusher, and a server may serve the plugin folder for every file type but PHP. A branch download and the release ZIP are both `git archive`, so they hold every file in the repository unless `.gitattributes` leaves it out. The template's `.gitattributes` therefore excludes everything and names back only what the plugin runs:
+Sites install a branch download through WP Pusher, and a server may serve the plugin folder for every file type but PHP. A branch download and the release ZIP are both `git archive`, so they hold every file in the repository unless `.gitattributes` leaves it out. The plugin's `.gitattributes` therefore excludes everything and names back only what the plugin runs:
 
 ```gitattributes
 /* export-ignore
 /.* export-ignore
-/uams-plugin-template.php -export-ignore
+/uamswp-infographic.php -export-ignore
 /uninstall.php -export-ignore
 /readme.txt -export-ignore
 /LICENSE -export-ignore
+/blocks -export-ignore
+/blocks/** -export-ignore
 /includes -export-ignore
 /includes/** -export-ignore
 /languages -export-ignore
 /languages/** -export-ignore
+/templates -export-ignore
+/templates/** -export-ignore
 ```
 
 The first two lines exclude every top-level entry, dot-entries included. Each `-export-ignore` line after them puts one runtime path back.
