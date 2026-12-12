@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Rector\CodeQuality\Rector\Expression\InlineIfToExplicitIfRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\If_\UnwrapFutureCompatibleIfPhpVersionRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
@@ -29,6 +30,11 @@ return RectorConfig::configure()
         // The floor guard in the main file is deliberate: it protects a site
         // downgraded underneath an active plugin.
         UnwrapFutureCompatibleIfPhpVersionRector::class => [__DIR__.'/uamswp-infographic.php'],
+        // Rector 2.9.3 rewrites the `defined('ABSPATH') || exit;` direct-access
+        // guard that opens every runtime file into a block `if`. The two forms
+        // behave the same, so the rule is a style preference the WordPress idiom
+        // keeps out of (UAMS-Web/uams-claude-skills#1088).
+        InlineIfToExplicitIfRector::class,
         // WordPress hooks take `[Class::class, 'method']` callables: remove_action()
         // finds a hook by the callable it was added with, and a first-class
         // callable is a new Closure on every call, so it could never be removed.
