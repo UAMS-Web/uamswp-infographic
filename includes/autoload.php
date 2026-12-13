@@ -35,6 +35,8 @@ function uamswp_infographic_class_file(string $class): ?string
 spl_autoload_register(static function (string $class): void {
     $file = uamswp_infographic_class_file($class);
 
+    // The test bootstrap registers this closure before any test, and each mutation makes it call is_readable(null), which throws before a test can catch it; the no-test check scores that untested (UAMS-Web/patches-pest-plugin-mutate#124).
+    // @pest-mutate-ignore: NotIdenticalToIdentical,BooleanAndToBooleanOr
     if ($file !== null && is_readable($file)) {
         require_once $file;
     }
