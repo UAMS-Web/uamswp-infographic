@@ -240,3 +240,13 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 **Rejected.** Leaving `a11y:editor` manual. Pinning the version with the `--wp` flag: with a blueprint that names no version, Playground 3.1.64 prints the flag's version and serves the newest. Its default of six workers: the site answers before all of them are ready, and the editor check failed on 6 of 8 new sites, against 0 of 8 with one worker.
 
 **Companion.** https://github.com/UAMS-Web/uamswp-infographic/issues/45
+
+## 2026-12-16 The shared chain runs on Linux only (#43)
+
+**Decision.** `ci.yml` drops `linux-only: false` and the `legs` job, so the chain runs every job on `ubuntu-latest`, its default. This is the template's rule for each plugin made from it (`UAMS-Web/wordpress-plugin-template#117`), and it ends what this repository copied from the template's #30 and #32 entries.
+
+**Why.** The three runners prove each release of the shared chain, and the template does that for every repository. Here they only made a pull request wait: macOS jobs were the last to leave the queue on #39 and #41.
+
+**Rejected.** Keeping the macOS Pest job for what it once found. On 2026-12-11 it caught `InlineHtml` dropping text after a bare `<`, because of the libxml2 build there. `InlineHtml` has had its own tokenizer since, so its result no longer depends on that library. What is given up: a fault that only another operating system shows now reaches `main` unseen.
+
+**Companion.** https://github.com/UAMS-Web/uamswp-infographic/issues/43

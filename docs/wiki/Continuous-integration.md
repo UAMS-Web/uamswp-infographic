@@ -4,8 +4,7 @@ The plugin is public and runs its checks in GitHub Actions, from `.github/workfl
 
 | Job | What it runs | Notes |
 | --- | --- | --- |
-| `checks` | The shared chain in `UAMS-Web/uams-ci-workflows`, pinned to the tag `v0.23.2` | Linux, Windows and macOS legs (from `linux-only: false`; without it the chain runs every job on `ubuntu-latest` only) and mutation testing (the chain's default), plus the plugin jobs: floor lint on PHP 8.2, the download-archive check and phpcs. The unit suite runs as `composer test:unit`. `Changed tests against base` runs a pull request's changed files under `tests/Unit` against the base branch's source and writes a per-file report to the job summary; it reports and never gates. Its checks report as `checks / <job name> (<operating system>)`, and the four mutation checks as `checks / Mutation / <check name>`. |
-| `legs` | The chain's `runner-legs.yml`, at the same tag | Fails when a job of the `checks` call did not run on the runners its classification names. |
+| `checks` | The shared chain in `UAMS-Web/uams-ci-workflows`, pinned to a tag in `ci.yml` | Every job on `ubuntu-latest` (the chain's default) and mutation testing (also the default), plus the plugin jobs: floor lint on PHP 8.2, the download-archive check and phpcs. The unit suite runs as `composer test:unit`. `Changed tests against base` runs a pull request's changed files under `tests/Unit` against the base branch's source and writes a per-file report to the job summary; it reports and never gates. Its checks report as `checks / <job name> (<operating system>)`, and the four mutation checks as `checks / Mutation / <check name>`. |
 | `integration` | `composer test:integration`: single site, multisite, and the floor | A plain job beside the call, because its MySQL service and WordPress download are not in the chain. The first two download WordPress 7.0.8 on PHP 8.4, what most sites run. The floor leg runs WordPress 6.8 on PHP 8.2, the oldest versions the plugin's header declares, and skips the root Composer setup, whose tools need PHP 8.4. |
 | `spell` | `npm ci`, then `npm run spell` | cspell over the repository with `cspell.json` and `project-words.txt`, as the shared `spell-check` skill sets it up. It refuses a run that checked fewer than 30 files. A flagged word is reworded first; a dictionary entry needs a stated reason. |
 | `a11y-pages` | `npm ci`, then `npm run test:a11y` | axe-core, reflow and tile rows on the sample blocks, in the runner's Chrome. It needs no WordPress. |
@@ -18,7 +17,7 @@ The setup action (`.github/actions/setup/action.yml`) installs the integration s
 
 - **A job added beside the call carries the same `if:` as the others**, so that a private repository with the switch off starts no runner for it.
 - **A job added beside the call goes in the `needs:` list of `CI`.** The chain's `aggregate-needs` job fails the pull request when one is missing. Do not rename `CI`, and do not rename `checks` without changing that list.
-- **The two pins move together.** `checks` and `legs` name the same tag, because `legs` reads the classification of the chain that ran. To take a newer chain, move both pins to the next tag.
+- **To take a newer chain**, move the pin in `checks` to the next tag.
 
 ## Required checks
 
