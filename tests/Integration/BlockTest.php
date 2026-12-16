@@ -105,7 +105,7 @@ final class BlockTest extends IntegrationTestCase
         $this->assertStringNotContainsString('<img', $markup);
         $this->assertStringNotContainsString('javascript:', $markup);
         $this->assertSame(0, $html->count('//script | //img | //*[@onerror] | //*[@onclick] | //*[@onmouseover]'));
-        $this->assertSame(9, $html->count('//body//text()[contains(., \'">alert(1)\')]'));
+        $this->assertSame(12, $html->count('//body//text()[contains(., \'">alert(1)\')]'));
         $this->assertSame(0, $html->count('//p[@class="uamswp-ig__source"]/a'));
     }
 

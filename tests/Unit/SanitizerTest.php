@@ -153,12 +153,13 @@ it('drops an unusable link under the numbers, with a warning when any part was f
     expect($result['infographic']->more)->toBeNull()
         ->and(warning_codes($result))->toBe($expected);
 })->with([
+    // Codes, not the Warning constants: a data set is built when the file loads, so a constant the base lacks stops the whole file there.
     'nothing' => [[], []],
-    'text only' => [['moreText' => 'x'], [Warning::MORE_INCOMPLETE]],
-    'button text only' => [['moreButtonText' => 'x'], [Warning::MORE_INCOMPLETE]],
-    'link only' => [['moreButtonUrl' => 'https://www.uams.edu/'], [Warning::MORE_INCOMPLETE]],
-    'extra words only' => [['moreButtonDescription' => 'x'], [Warning::MORE_INCOMPLETE]],
-    'not a web address' => [['moreButtonText' => 'x', 'moreButtonUrl' => 'javascript:alert(1)'], [Warning::MORE_URL_INVALID]],
+    'text only' => [['moreText' => 'x'], ['more_incomplete']],
+    'button text only' => [['moreButtonText' => 'x'], ['more_incomplete']],
+    'link only' => [['moreButtonUrl' => 'https://www.uams.edu/'], ['more_incomplete']],
+    'extra words only' => [['moreButtonDescription' => 'x'], ['more_incomplete']],
+    'not a web address' => [['moreButtonText' => 'x', 'moreButtonUrl' => 'javascript:alert(1)'], ['more_url_invalid']],
 ]);
 
 it('warns that a block is empty only when it has neither tiles nor charts', function (): void {
