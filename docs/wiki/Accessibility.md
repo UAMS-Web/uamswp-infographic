@@ -19,7 +19,9 @@ The block uses no JavaScript on the front end and no animation.
 
 ## How it was checked
 
-These checks ran on Dec. 11, 2026, for v0.1.0, in Google Chrome for Testing 158 on Linux. macOS and Windows browsers are not yet checked.
+For v0.2.0, the axe-core, reflow and keyboard checks ran again on Dec. 16, 2026, in Google Chrome on macOS, on sample blocks that add every tile count from 2 to 8. The sample blocks passed under the UAMS 2020 theme's stylesheet and under the block's own. No violations, no sideways scroll, and no keyboard step failed.
+
+The checks below ran on Dec. 11, 2026, for v0.1.0, in Google Chrome for Testing 158 on Linux. Safari, Firefox and Windows browsers are not yet checked.
 
 - **axe-core 4.14.1** with the WCAG 2.0, 2.1 and 2.2 A and AA rules, on 10 sample blocks (basic, percent, dollars, limits, invalid input, month date, empty, long text, hostile input and a planted failure) on White, Gray and Auto, at 1280 and 320 pixels. Under the UAMS 2020 theme's stylesheet (theme 1.10.3) and under the block's own stylesheet alone: no violations. The planted low-contrast label was reported every time, which shows the check can fail.
 - **Reflow:** no page scrolls sideways at 320 pixels.
