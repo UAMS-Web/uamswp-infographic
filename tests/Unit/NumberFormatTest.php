@@ -31,5 +31,12 @@ it('formats a value in AP style for its unit', function (float $value, string $u
     'whole dollars take no cents' => [12.0, 'dollars', '$12'],
     'cents that round to a whole dollar' => [2.999, 'dollars', '$3'],
     'zero dollars' => [0.0, 'dollars', '$0'],
+    'tiny percent keeps its first digits' => [0.004, 'percent', '0.004%'],
+    'tiny number is not rounded up to 0.01' => [0.005, 'number', '0.005'],
+    'tiny number keeps two digits' => [0.0015, 'number', '0.0015'],
+    'tiny number rounds to two digits' => [0.00456, 'number', '0.0046'],
+    'tiny dollars' => [0.004, 'dollars', '$0.004'],
+    'two decimal places from 0.01 up' => [0.014, 'number', '0.01'],
+    'smaller than ten decimal places' => [0.000000000001, 'number', '0'],
     'unknown unit is a number' => [1652.0, 'furlongs', '1,652'],
 ]);

@@ -12,10 +12,12 @@ defined('ABSPATH') || exit;
  * A chart value as AP style writes it. Pure: no WordPress calls.
  *
  * Numbers take a thousands comma from 1,000 up, at most two decimal places
- * and no trailing zeros ("12.5", not "12.50"). Percentages carry `%` with no
- * space ("56.2%"). Dollar amounts carry a leading `$`, with cents always as two
- * places ("$12.50") and none on a whole amount ("$2,700,000"). Wording such as
- * "$2.7 million" is the editor's to type in a row's display text.
+ * and no trailing zeros ("12.5", not "12.50"). A value under 0.01 shows its
+ * first two digits instead, up to ten decimal places, so it does not read as
+ * zero ("0.004"). Percentages carry `%` with no space ("56.2%"). Dollar amounts
+ * carry a leading `$`, with cents always as two places ("$12.50") and none on a
+ * whole amount ("$2,700,000"). Wording such as "$2.7 million" is the editor's
+ * to type in a row's display text.
  */
 final class NumberFormat
 {
@@ -32,20 +34,33 @@ final class NumberFormat
     }
 
     /**
-     * The value with a thousands comma and up to two decimal places, trailing zeros removed.
+     * The value with a thousands comma and the decimal places it needs, trailing zeros removed.
      */
     private static function number(float $value): string
     {
-        $text = number_format($value, 2, '.', ',');
+        $text = number_format($value, self::places($value), '.', ',');
 
         return rtrim(rtrim($text, '0'), '.');
     }
 
     /**
-     * The value with a thousands comma and its cents as two decimal places, or none when it is a whole amount.
+     * The value as number() writes it, with a single decimal place made two: "12.50", not "12.5".
      */
     private static function amount(float $value): string
     {
-        return str_replace('.00', '', number_format($value, 2, '.', ','));
+        $text = self::number($value);
+
+        return substr($text, -2, 1) === '.' ? $text.'0' : $text;
+    }
+
+    /**
+     * The decimal places a value may show: two, or enough for the first two digits of a value under 0.01, up to ten.
+     */
+    private static function places(float $value): int
+    {
+        // The lower bound keeps zero out of log10() and stops at ten places.
+        $exponent = (int) floor(log10(max($value, 0.000000001)));
+
+        return $exponent < -2 ? 1 - $exponent : 2;
     }
 }

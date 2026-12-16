@@ -11,11 +11,13 @@ Chart values are formatted for you from the number you enter:
 | `12.50` | Number | 12.5 |
 | `56.2` | Percent | 56.2% |
 | `0.6` | Percent | 0.6% |
+| `0.004` | Percent | 0.004% |
 | `2700000` | Dollars | $2,700,000 |
 | `12.5` | Dollars | $12.50 |
 
 - A comma goes in numbers of 1,000 and up.
 - Numbers and percentages show at most two decimal places, with no trailing zeros.
+- A value under 0.01 shows its first two digits instead, so it does not read as zero: 0.004, or 0.0046 for 0.00456.
 - A percent sign follows the number with no space.
 - A dollar sign leads a dollar amount. Cents always show two places, and a whole amount shows none.
 
