@@ -320,6 +320,23 @@ try {
 	// A full block's attributes in the address pass the 8 KB most servers allow, and the preview fails.
 	const inAddress = previewRequests.filter((r) => r.method !== 'POST' || r.url.includes('attributes['));
 	check('the preview sends the block in the request body, not in its address', previewRequests.length > 0 && inAddress.length === 0, `${previewRequests.length} requests, ${inAddress.length} with the block in the address`);
+
+	// Deleting a block that was blocking the save says when the page can be saved, and only then.
+	await page.evaluate(() => {
+		window.igExtra = [1, 2].map(() => wp.blocks.createBlock('uamswp/infographic'));
+		wp.data.dispatch('core/block-editor').insertBlocks(window.igExtra);
+	});
+	await page.waitForTimeout(1500);
+	const removeExtra = async () => {
+		await spoken();
+		await page.evaluate(() => wp.data.dispatch('core/block-editor').removeBlock(window.igExtra.pop().clientId));
+		await page.waitForTimeout(1500);
+		return { said: await spoken(), locked: await page.evaluate(() => wp.data.select('core/editor').isPostSavingLocked()) };
+	};
+	let removal = await removeExtra();
+	check('deleting one of two blocking blocks does not say the page can be saved', removal.locked && !removal.said.includes('This page can be saved now.'), removal.said.join(' | '));
+	removal = await removeExtra();
+	check('deleting the last blocking block says the page can be saved', !removal.locked && removal.said.includes('This page can be saved now.'), removal.said.join(' | '));
 } catch (error) {
 	failures++;
 	console.log(`FAIL ${error.message}`);
