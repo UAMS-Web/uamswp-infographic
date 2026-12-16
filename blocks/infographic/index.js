@@ -812,7 +812,11 @@
 			el(
 				components.Disabled,
 				null,
-				el( ServerSideRender, { block: 'uamswp/infographic', attributes: attributes, skipBlockSupportAttributes: true } )
+				/*
+				 * No skipBlockSupportAttributes: it drops every attribute named backgroundColor,
+				 * this block's own included, and the preview would always show Auto.
+				 */
+				el( ServerSideRender, { block: 'uamswp/infographic', attributes: attributes } )
 			)
 		);
 	}

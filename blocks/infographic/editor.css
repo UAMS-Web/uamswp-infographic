@@ -57,3 +57,16 @@
 .uamswp-ig-editor__add {
 	margin-top: 0.5rem;
 }
+
+/*
+ * The UAMS 2020 theme does not load its stylesheet in the editor, so the preview
+ * draws the White and Gray backgrounds itself, in the theme's colors. Auto stays
+ * plain: its color depends on the blocks next to it on the page.
+ */
+.uamswp-ig-editor-wrap .uamswp-ig.bg-white {
+	background-color: #fff;
+}
+
+.uamswp-ig-editor-wrap .uamswp-ig.bg-gray {
+	background-color: #faf8f9;
+}

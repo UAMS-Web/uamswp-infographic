@@ -228,7 +228,7 @@ try {
 	// Sidebar: open block settings with the keyboard shortcut, then heading, source and date.
 	const sidebarOpen = await page.evaluate(() => wp.data.select('core/interface').getActiveComplementaryArea('core') === 'edit-post/block');
 	if (!sidebarOpen) {
-		await page.keyboard.press('Control+Shift+Comma');
+		await page.keyboard.press('ControlOrMeta+Shift+Comma');
 		await page.waitForTimeout(300);
 	}
 	const byLabel = (text) => (x) => x.where === 'main' && x.tag === 'INPUT' && x.name === text;
@@ -244,15 +244,38 @@ try {
 	await type('2026-13-01');
 	locked = await page.evaluate(() => wp.data.select('core/editor').isPostSavingLocked());
 	check('a date that does not exist keeps saving locked', locked === true);
-	await page.keyboard.press('Control+A');
+	await page.keyboard.press('ControlOrMeta+A');
 	await type('2026-12-11');
 	await page.waitForTimeout(200);
 	locked = await page.evaluate(() => wp.data.select('core/editor').isPostSavingLocked());
 	notice = await page.evaluate(() => wp.data.select('core/notices').getNotices().filter((n) => n.id.startsWith('uamswp-infographic-')).length);
 	check('saving unlocks once both are set, and the notice goes', locked === false && notice === 0);
 
+	// The preview draws the background the editor picks, not only the default.
+	const previewBackground = () => canvas.locator('section.uamswp-ig').first().evaluate((el) => [...el.classList].filter((c) => c.startsWith('bg-')).join(' '));
+	await tabTo((x) => x.where === 'main' && x.tag === 'BUTTON' && x.name === 'Width and background', 'the Width and background panel');
+	await page.keyboard.press('Enter');
+	for (const [label, value, color] of [['Gray', 'bg-gray', 'rgb(250, 248, 249)'], ['White', 'bg-white', 'rgb(255, 255, 255)'], ['Auto', 'bg-auto', '']]) {
+		await tabTo((x) => x.where === 'main' && x.tag === 'SELECT' && x.name === 'Background color', 'the Background color field');
+		await type(label);
+		attrs = await blockAttributes();
+		check(`typing ${label} picks the ${label} background`, attrs.backgroundColor === value, attrs.backgroundColor);
+		// The preview is fetched again after a short delay, so wait for the class rather than for a time.
+		let shown = '';
+		for (let i = 0; i < 40 && shown !== value; i++) {
+			await page.waitForTimeout(250);
+			shown = await previewBackground().catch(() => '');
+		}
+		check(`the preview shows the ${label} background`, shown === value, shown);
+		// The theme's stylesheet is not loaded in the editor, so the color has to come from editor.css. Auto has none.
+		if (color) {
+			const drawn = await canvas.locator('section.uamswp-ig').first().evaluate((el) => getComputedStyle(el).backgroundColor);
+			check(`the preview draws the ${label} background in its color`, drawn === color, drawn);
+		}
+	}
+
 	// Save with the keyboard and read the saved post back.
-	await page.keyboard.press('Control+S');
+	await page.keyboard.press('ControlOrMeta+S');
 	await page.waitForFunction(() => !wp.data.select('core/editor').isSavingPost() && !wp.data.select('core/editor').isEditedPostDirty(), null, { timeout: 20000 });
 	const saved = await page.evaluate(() => wp.data.select('core/editor').getCurrentPostAttribute('content') || wp.data.select('core/editor').getEditedPostContent());
 	check('the post saves with the block', /<!-- wp:uamswp\/infographic \{.*"sourceText":"UAMS Office of the Registrar".*"asOf":"2026-12-11".*\/-->/s.test(saved));
