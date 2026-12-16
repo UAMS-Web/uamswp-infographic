@@ -4,7 +4,7 @@ Tags: block, infographic, accessibility
 Requires at least: 6.8
 Tested up to: 7.0
 Requires PHP: 8.2
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -21,6 +21,10 @@ Adds the Infographic block (`uamswp/infographic`). An editor enters numbers, lab
 3. Insert the Infographic block, and set its source and "as of" date in the block settings.
 
 == Changelog ==
+
+= 0.3.0 =
+* New: a tile or chart can have its own source and date, shown under it. The line for the whole block then starts with "Unless noted, source:", or is left out when every tile and chart has its own.
+* The source and date for the whole block are required only while a tile or chart uses them.
 
 = 0.2.0 =
 * Tiles sit in set rows for each count, and a shorter second row is centered.

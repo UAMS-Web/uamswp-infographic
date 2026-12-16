@@ -1,3 +1,3 @@
 [Home](Home.md) | [Getting started](Using-the-block.md) | [Guides for editors](Writing-numbers-in-AP-style.md) | [Guides for developers](Adding-a-runtime-folder.md) | [Reference](Block-settings.md) | [Troubleshooting](Troubleshooting.md) | [Project](Project.md) | [README](https://github.com/UAMS-Web/uamswp-infographic#readme) | [Repository](https://github.com/UAMS-Web/uamswp-infographic)
 
-Written against v0.2.0. Edit these pages in [`docs/wiki/`](https://github.com/UAMS-Web/uamswp-infographic/tree/main/docs/wiki) through a pull request; edits made in the wiki are overwritten by the next publish.
+Written against v0.3.0. Edit these pages in [`docs/wiki/`](https://github.com/UAMS-Web/uamswp-infographic/tree/main/docs/wiki) through a pull request; edits made in the wiki are overwritten by the next publish.
