@@ -13,7 +13,7 @@ The block exists so that a unit's numbers reach every visitor. An infographic po
 | 1.4.11 Non-text contrast | Bars are Cardinal on white or gray. In forced colors, bars draw in the system text color so they stay visible. |
 | 2.4.6 Headings and labels | The editor chooses the heading level (H2 to H5) to match the page outline. Chart titles are captions, not headings. |
 | 2.4.4 Link purpose | The source link's text is the source's name. |
-| Editor | Every control is a core WordPress control with a visible label. Add, move and remove are buttons whose names include the item ("Move up: students enrolled"). After a remove, focus goes to the previous item, or to the add button. |
+| Editor | Every control is a core WordPress control with a visible label. Add, move and remove are buttons whose names include the item ("Move up: students enrolled"). After a move, the editor tells a screen reader where the item landed ("students enrolled moved to position 1 of 2"). After a remove, focus goes to the previous item, or to the add button. A date that is not real is reported on leaving the field, and the editor says when the page can be saved. |
 
 The block uses no JavaScript on the front end and no animation.
 
