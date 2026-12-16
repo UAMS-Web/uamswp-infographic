@@ -815,8 +815,11 @@
 				/*
 				 * No skipBlockSupportAttributes: it drops every attribute named backgroundColor,
 				 * this block's own included, and the preview would always show Auto.
+				 *
+				 * POST, because the default GET puts every attribute in the address, and a
+				 * full block's address is longer than most servers accept.
 				 */
-				el( ServerSideRender, { block: 'uamswp/infographic', attributes: attributes } )
+				el( ServerSideRender, { block: 'uamswp/infographic', attributes: attributes, httpMethod: 'POST' } )
 			)
 		);
 	}
