@@ -87,7 +87,9 @@ it('declares the block name block.json declares', function (): void {
         ->and($json['apiVersion'])->toBe(3)
         ->and(array_keys(Json::object($json['attributes'])))->toBe([
             'heading', 'headingLevel', 'hideHeading', 'intro', 'tiles', 'charts',
-            'sourceText', 'sourceUrl', 'asOf', 'backgroundColor', 'contentWidth',
+            'sourceText', 'sourceUrl', 'asOf',
+            'moreText', 'moreButtonText', 'moreButtonUrl', 'moreButtonDescription',
+            'backgroundColor', 'contentWidth',
         ]);
 });
 
@@ -151,7 +153,7 @@ it('hands the editor its choices and limits from PHP', function (): void {
             $data = Json::decode(substr($script, strlen('window.uamswpInfographic = '), -1));
 
             return str_starts_with($script, 'window.uamswpInfographic = ')
-                && $data['limits'] === ['tiles' => 8, 'charts' => 3, 'rows' => 12, 'minRows' => 2]
+                && $data['limits'] === ['tiles' => 8, 'charts' => 3, 'rows' => 12, 'minRows' => 2, 'minTiles' => 2]
                 && $data['backgrounds'] === [
                     ['value' => 'bg-white', 'label' => 'White'],
                     ['value' => 'bg-gray', 'label' => 'Gray'],

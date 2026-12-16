@@ -64,6 +64,7 @@ final class Block
                 'charts' => Sanitizer::MAX_CHARTS,
                 'rows' => Sanitizer::MAX_ROWS,
                 'minRows' => Sanitizer::MIN_ROWS,
+                'minTiles' => Sanitizer::MIN_TILES,
             ],
         ];
 

@@ -54,5 +54,9 @@
 	"sourceUrl": "https://www.uams.edu/registrar/",
 	"asOf": "2026-12-11",
 	"backgroundColor": "bg-gray",
-	"contentWidth": "wide"
+	"contentWidth": "wide",
+	"moreText": "Want to know more about our programs?",
+	"moreButtonText": "See all programs",
+	"moreButtonUrl": "https://www.uams.edu/academics/",
+	"moreButtonDescription": "at the UAMS Graduate School"
 }

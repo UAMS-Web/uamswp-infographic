@@ -13,23 +13,36 @@ Have three things ready: the numbers, where they come from (an office or a repor
 1. In the editor, type `/infographic` on a new line and press Enter, or choose **Infographic** from the inserter.
 2. In the block settings sidebar, under **Heading and intro**, type a heading. Choose the heading level that fits the page outline: H2 directly under the page title, H3 inside an H2 section. Add a one-paragraph intro if the numbers need context.
 3. Under **Source and date**, type the **Source** (for example, "UAMS Office of the Registrar"), an optional **Source link** starting with `https://`, and the **As of** date as `2026-12-11`, or `2026-12` for a whole month.
-4. In the block itself, choose **Add a tile** for each big number. Type the **Value** exactly as it should appear ("1,652", "No. 1", "1 in 5", "$2.7 million") and a **Label** that reads after it ("students enrolled"). The **Detail** line is optional.
+4. In the block itself, choose **Add a tile** for each big number. Type the **Value** exactly as it should appear ("1,652", "No. 1", "1 in 5", "$2.7 million") and a **Label** that reads after it ("students enrolled"). The **Detail** line is optional. Use two or more tiles: one alone blocks the save.
 5. Choose **Add a chart** for a comparison. Give it a **Title**, choose what the **Values are** (Number, Percent or Dollars), and fill in each row's **Label** and **Value**. Choose **Add a row** for more rows.
 6. Use **Move up**, **Move down** and **Remove** on any tile, chart or row to arrange them.
-7. Under **Width and background**, choose **Wide** or **Content** width, and **Auto**, **White** or **Gray**. Auto alternates with the UAMS blocks next to it.
-8. Save or update the page.
+7. To point readers to more, open **Link under the numbers (optional)** and fill in **Button text** and **Button link**. A line of text above the button is optional. If the button says only "Learn more", use **Extra words for screen readers** to say what about.
+8. Under **Width and background**, choose **Wide** or **Content** width, and **Auto**, **White** or **Gray**. Auto alternates with the UAMS blocks next to it.
+9. Save or update the page.
 
-**Note:** the page cannot be saved while an Infographic block is missing its source or a valid "as of" date. A notice at the top of the editor names the block and what it needs.
+**Note:** the page cannot be saved while an Infographic block is missing its source or a valid "as of" date, or has only one tile. A notice at the top of the editor names the block and what it needs.
 
 ## Limits
 
 | Item | Limit |
 | --- | --- |
-| Tiles | Up to 8 |
+| Tiles | None, or 2 to 8 |
 | Charts | Up to 3 |
 | Rows in a chart | 2 to 12 |
 
 The preview in the editor lists anything the block left out and why: a tile with no label or value, a row whose value is not a number of 0 or more, a chart with fewer than 2 usable rows, or more items than the limit. Visitors never see that list.
+
+## How tiles line up
+
+| Tiles | Rows on a wide screen |
+| --- | --- |
+| 2, 3 or 4 | One row |
+| 5 | 3, then 2 |
+| 6 | 3, then 3 |
+| 7 | 4, then 3 |
+| 8 | 4, then 4 |
+
+A shorter second row is centered. At **Content** width, and on smaller screens, tiles that would sit four to a row sit two to a row. On a phone, each tile has its own row.
 
 ## Charts
 

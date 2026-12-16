@@ -16,6 +16,8 @@ final readonly class Warning
 {
     public const TOO_MANY_TILES = 'too_many_tiles';
 
+    public const ONE_TILE = 'one_tile';
+
     public const TOO_MANY_CHARTS = 'too_many_charts';
 
     public const TOO_MANY_ROWS = 'too_many_rows';
@@ -39,6 +41,10 @@ final readonly class Warning
     public const SOURCE_MISSING = 'source_missing';
 
     public const DATE_MISSING = 'date_missing';
+
+    public const MORE_INCOMPLETE = 'more_incomplete';
+
+    public const MORE_URL_INVALID = 'more_url_invalid';
 
     public const HEADING_MISSING = 'heading_missing';
 

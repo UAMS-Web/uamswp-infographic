@@ -19,11 +19,11 @@ The block keeps nothing in the database beyond the post. Its settings are attrib
 | **Source link (optional)** | `sourceUrl` | A web address | Empty | Makes the source name a link. An address that does not start with `http://` or `https://` is dropped. |
 | **As of** | `asOf` | `YYYY-MM-DD`, or `YYYY-MM` for a whole month | Empty | Required. Shown after the source in AP style: "as of Dec. 11, 2026" or "as of November 2026". A date that is not a real date is not shown. |
 
-**Note:** the page cannot be saved while the block has no source, or an "as of" date that is missing or not a real date. A notice at the top of the editor names the block and what it needs.
+**Note:** the page cannot be saved while the block has no source, has an "as of" date that is missing or not a real date, or has only one tile. A notice at the top of the editor names the block and what it needs.
 
 ## Tiles
 
-Each tile is one big number. `tiles` is a list of up to **8** tiles; tiles after the eighth are not shown.
+Each tile is one big number. `tiles` is a list of 2 to **8** tiles, or none; tiles after the eighth are not shown. One tile alone is shown, but the editor holds the save until there is a second.
 
 | Field | Key | Required | Effect |
 | --- | --- | --- | --- |
@@ -54,6 +54,19 @@ Each row in `rows`:
 | **Show instead (optional)** | `display` | No | Text shown in place of the formatted value, such as "$142.5 million". The bar still comes from **Value**. |
 
 A row with no label, or with a value that is not a number of 0 or more, is not shown. A chart left with fewer than 2 rows is not shown, and rows after the twelfth are not shown. Bars start at zero, and every row shows its value as text.
+
+## Link under the numbers
+
+An optional button under the source line, like the one under the theme's Stacked block.
+
+| Setting | Attribute | Values | Default | Effect |
+| --- | --- | --- | --- | --- |
+| **Text above the button (optional)** | `moreText` | Text | Empty | One line above the button. |
+| **Button text** | `moreButtonText` | Text | Empty | What the button says. |
+| **Button link** | `moreButtonUrl` | A web address | Empty | Where the button goes. It must start with `http://` or `https://`. |
+| **Extra words for screen readers (optional)** | `moreButtonDescription` | Text | Empty | Read right after the button text: "Learn more" with "about graduate programs" is read as "Learn more about graduate programs". |
+
+The button needs both its text and its link. Without one of them, nothing in this group is shown.
 
 ## Width and background
 

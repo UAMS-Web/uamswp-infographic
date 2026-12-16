@@ -190,6 +190,15 @@ try {
 	check('removing drops the tile', attrs.tiles.length === 1 && attrs.tiles[0].label === 'students enrolled');
 	check('after a remove, focus goes to the previous tile\'s first field', a.id.endsWith('-tile-0-value'), a.id);
 
+	notice = await page.evaluate(() => (wp.data.select('core/notices').getNotices().find((n) => n.id.startsWith('uamswp-infographic-')) || {}).content || '');
+	check('with one tile left, the notice asks for a second', /needs a second tile, a source and an "as of" date/.test(notice), notice);
+
+	await tabTo(idEnds('-add-tile'), 'Add a tile');
+	await page.keyboard.press('Enter');
+	await type('62');
+	await page.keyboard.press('Tab');
+	await type('programs');
+
 	// A chart with three rows.
 	await tabTo(idEnds('-add-chart'), 'Add a chart');
 	await page.keyboard.press('Enter');
@@ -285,6 +294,17 @@ try {
 	notice = await page.evaluate(() => wp.data.select('core/notices').getNotices().filter((n) => n.id.startsWith('uamswp-infographic-')).length);
 	check('saving unlocks once both are set, and the notice goes', locked === false && notice === 0);
 
+	// The optional link under the numbers.
+	await tabTo((x) => x.where === 'main' && x.tag === 'BUTTON' && x.name === 'Link under the numbers (optional)', 'the link panel');
+	await page.keyboard.press('Enter');
+	for (const [label, value] of [['Text above the button (optional)', 'Want to know more?'], ['Button text', 'See all programs'], ['Button link', 'https://www.uams.edu/'], ['Extra words for screen readers (optional)', 'at UAMS']]) {
+		await tabTo(byLabel(label), `the ${label} field`);
+		await type(value);
+	}
+	const link = canvas.locator('a.uamswp-ig__more-link').first();
+	const linkText = (await link.textContent({ timeout: 15000 }).catch(() => '')) || '';
+	check('the preview shows the link under the numbers', linkText.startsWith('See all programs'), linkText);
+
 	// The preview draws the background the editor picks, not only the default.
 	const previewBackground = () => canvas.locator('section.uamswp-ig').first().evaluate((el) => [...el.classList].filter((c) => c.startsWith('bg-')).join(' '));
 	await tabTo((x) => x.where === 'main' && x.tag === 'BUTTON' && x.name === 'Width and background', 'the Width and background panel');
@@ -320,6 +340,28 @@ try {
 	// A full block's attributes in the address pass the 8 KB most servers allow, and the preview fails.
 	const inAddress = previewRequests.filter((r) => r.method !== 'POST' || r.url.includes('attributes['));
 	check('the preview sends the block in the request body, not in its address', previewRequests.length > 0 && inAddress.length === 0, `${previewRequests.length} requests, ${inAddress.length} with the block in the address`);
+
+	// One tile alone blocks the save; a second one, or none, clears it.
+	const setTiles = async (count) => {
+		await spoken();
+		await page.evaluate((n) => {
+			const block = wp.data.select('core/block-editor').getBlocks().find((b) => b.name === 'uamswp/infographic');
+			window.igTiles = window.igTiles || block.attributes.tiles;
+			wp.data.dispatch('core/block-editor').updateBlockAttributes(block.clientId, { tiles: window.igTiles.slice(0, n) });
+		}, count);
+		await page.waitForTimeout(1500);
+		return {
+			said: await spoken(),
+			locked: await page.evaluate(() => wp.data.select('core/editor').isPostSavingLocked()),
+			notice: await page.evaluate(() => (wp.data.select('core/notices').getNotices().find((n) => n.id.startsWith('uamswp-infographic-')) || {}).content || ''),
+		};
+	};
+	for (const enough of [0, 2]) {
+		let tiles = await setTiles(1);
+		check('one tile alone blocks the save and the notice says why', tiles.locked && tiles.notice.endsWith('needs a second tile before this page can be saved. Add one, or remove the only tile.'), tiles.notice);
+		tiles = await setTiles(enough);
+		check(`${enough} tiles clear it, and that is spoken`, !tiles.locked && tiles.notice === '' && tiles.said.includes('This page can be saved now.'), `${tiles.notice} ${tiles.said.join(' | ')}`);
+	}
 
 	// Deleting a block that was blocking the save says when the page can be saved, and only then.
 	await page.evaluate(() => {

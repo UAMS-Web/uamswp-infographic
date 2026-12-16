@@ -72,33 +72,48 @@
 	outline-offset: 2px;
 }
 
-.uamswp-ig a {
+.uamswp-ig a:not(.uamswp-ig__more-link) {
 	color: var(--uamswp-ig-cardinal);
 	text-decoration: underline;
 	overflow-wrap: anywhere;
 }
 
+/* The heading and intro are centered, as in the theme's blocks; its `module-title` and `module-description` win where it is active. */
 :where(.uamswp-ig__heading) {
 	margin: 0 0 1rem;
+	text-align: center;
 }
 
-.uamswp-ig__intro {
-	margin: 0 0 1.5rem;
+:where(.uamswp-ig__intro) {
+	max-width: 35em;
+	margin: 0 auto 2rem;
 	font-size: 1.125rem;
+	text-align: center;
 }
 
-/* Tiles: as many columns as fit at 12rem, one column on a phone. */
+/*
+ * Tiles: the class ending in 2, 3 or 4 is the length of the first row, from the
+ * Renderer: 2, 3 or 4 on one row, then 3+2, 3+3, 4+3 and 4+4, with a shorter
+ * last row centered. A block with no room for that many tiles at 12rem each
+ * has two to a row, then one.
+ */
 
 .uamswp-ig .uamswp-ig__tiles {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-	gap: 1.5rem;
+	--cols: 1;
+	--gap: 1.5rem;
+
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--gap);
+	justify-content: center;
 	margin: 0 0 2rem;
 	padding: 0;
 	list-style: none;
 }
 
 .uamswp-ig .uamswp-ig__tile {
+	flex: none;
+	width: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols) - 0.1px);
 	margin: 0;
 	padding: 0 0 0 1rem;
 	border-left: 4px solid var(--uamswp-ig-cardinal);
@@ -129,6 +144,25 @@
 	margin: 0.25rem 0 0;
 	color: var(--uamswp-ig-muted);
 	overflow-wrap: anywhere;
+}
+
+/* At 12rem each with their gaps, two tiles need 25.5rem, three need 39rem and four need 52.5rem. */
+@container uamswp-ig (min-width: 25.5rem) {
+	.uamswp-ig .uamswp-ig__tiles:not(.uamswp-ig__tiles--1) {
+		--cols: 2;
+	}
+}
+
+@container uamswp-ig (min-width: 39rem) {
+	.uamswp-ig .uamswp-ig__tiles.uamswp-ig__tiles--3 {
+		--cols: 3;
+	}
+}
+
+@container uamswp-ig (min-width: 52.5rem) {
+	.uamswp-ig .uamswp-ig__tiles.uamswp-ig__tiles--4 {
+		--cols: 4;
+	}
 }
 
 /* Charts: a table per chart, each row a label, a bar from zero and the value as text. */
@@ -223,6 +257,55 @@
 	margin: 0;
 	color: var(--uamswp-ig-muted);
 	font-size: 0.9375rem;
+}
+
+/*
+ * The link under the numbers looks like the one under the theme's Stacked
+ * block, whose `more`, `lead` and `btn` classes supply the spacing and sizes.
+ * The colors are set here because the block's own link color would win over
+ * the theme's button. White on Cardinal is 7.7:1.
+ */
+:where(.uamswp-ig__more) {
+	position: relative;
+	margin-top: 2rem;
+	padding-top: 2rem;
+	text-align: center;
+}
+
+:where(.uamswp-ig__more)::before {
+	position: absolute;
+	top: 0;
+	right: 0;
+	left: 0;
+	display: block;
+	height: 1px;
+	background-color: var(--uamswp-ig-rule);
+	content: "";
+}
+
+:where(.uamswp-ig__more-text) {
+	margin: 0 0 1rem;
+	font-size: 1.25rem;
+}
+
+:where(.uamswp-ig__more-link) {
+	display: inline-block;
+	padding: 0.5rem 1rem;
+}
+
+.uamswp-ig .uamswp-ig__more-link {
+	position: relative;
+	border: 1px solid var(--uamswp-ig-cardinal);
+	background: transparent;
+	color: var(--uamswp-ig-cardinal);
+	text-decoration: none;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.uamswp-ig .uamswp-ig__more-link:hover {
+	background: var(--uamswp-ig-cardinal);
+	color: #fff;
 }
 
 /* Editor preview only: what the block dropped or still needs. */
