@@ -1,0 +1,79 @@
+{
+	"heading": "Our year in numbers",
+	"tiles": [
+		{
+			"value": "62",
+			"label": "programs",
+			"detail": "across six colleges"
+		},
+		{
+			"value": "$142.5 million",
+			"label": "in research funding",
+			"detail": "",
+			"sourceText": "UAMS Office of Research and Innovation, Division of Sponsored Programs Administration",
+			"sourceUrl": "https://research.uams.edu/",
+			"asOf": "2026-06"
+		},
+		{
+			"value": "1,652",
+			"label": "students enrolled",
+			"detail": "in the fall term",
+			"asOf": "2026-09-03"
+		},
+		{
+			"value": "98%",
+			"label": "of graduates licensed",
+			"detail": "",
+			"sourceText": "Arkansas State Board of Nursing",
+			"asOf": "2025-12-31"
+		}
+	],
+	"charts": [
+		{
+			"title": "Programs by college",
+			"unit": "number",
+			"sort": "entered",
+			"rows": [
+				{
+					"label": "College of Public Health",
+					"value": 19,
+					"display": ""
+				},
+				{
+					"label": "Graduate School",
+					"value": 15,
+					"display": ""
+				}
+			]
+		},
+		{
+			"title": "Research funding by source",
+			"unit": "percent",
+			"sort": "entered",
+			"rows": [
+				{
+					"label": "Federal",
+					"value": 62.5,
+					"display": ""
+				},
+				{
+					"label": "State",
+					"value": 21,
+					"display": ""
+				},
+				{
+					"label": "Private",
+					"value": 16.5,
+					"display": ""
+				}
+			],
+			"sourceText": "UAMS Office of Research",
+			"sourceUrl": "https://research.uams.edu/",
+			"asOf": "2026-06"
+		}
+	],
+	"sourceText": "UAMS Office of the Registrar",
+	"sourceUrl": "https://www.uams.edu/registrar/",
+	"asOf": "2026-12-11",
+	"contentWidth": "wide"
+}

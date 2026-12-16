@@ -33,6 +33,7 @@ final readonly class Chart
      * @param  string  $label_heading  The visually hidden header of the label column, or "" for the Renderer's default.
      * @param  string  $value_heading  The visually hidden header of the value column, or "" for the Renderer's default.
      * @param  list<Row>  $rows  2 to 12 rows, in the order the editor entered them.
+     * @param  ?Source  $source  The chart's own source or date as typed, or null when it uses the block's.
      */
     public function __construct(
         public string $title,
@@ -41,6 +42,7 @@ final readonly class Chart
         public string $label_heading,
         public string $value_heading,
         public array $rows,
+        public ?Source $source,
     ) {}
 
     /**

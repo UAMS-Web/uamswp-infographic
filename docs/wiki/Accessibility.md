@@ -6,14 +6,14 @@ The block exists so that a unit's numbers reach every visitor. An infographic po
 | --- | --- |
 | 1.1.1 Non-text content | No images of data. The bars are decoration hidden from screen readers; each row's value is text beside its bar. |
 | 1.3.1 Info and relationships | The block is a `section` named by its heading, even when the heading is hidden visually. Tiles are a list. Each chart is a `figure` with a caption and a table: a row header per row and column headers named in the editor. |
-| 1.3.2 Meaningful sequence | Each tile reads value, then label, then detail: "62 programs". |
+| 1.3.2 Meaningful sequence | Each tile reads value, then label, then detail: "62 programs". A tile's or chart's own source is read right after it, so no note has to be matched to its number. |
 | 1.4.1 Use of color | Bar length is never the only carrier of a value, and no meaning is given by color. |
 | 1.4.3 Contrast | Text is Cardinal #9D2235, #212121 or #5D5B5C, each above 4.5:1 on white and on the theme gray #FAF8F9. |
 | 1.4.10 Reflow | At 320 CSS pixels, tiles stack in one column and each chart row puts its label above its bar. The chart layout follows the block's own width, so it also reflows in the 630px Content width. |
 | 1.4.11 Non-text contrast | Bars are Cardinal on white or gray. In forced colors, bars draw in the system text color so they stay visible. |
 | 2.4.6 Headings and labels | The editor chooses the heading level (H2 to H5) to match the page outline. Chart titles are captions, not headings. |
 | 2.4.4 Link purpose | The source link's text is the source's name. The button under the numbers can carry extra words for screen readers, read after its visible text. |
-| Editor | Every control is a core WordPress control with a visible label. Add, move and remove are buttons whose names include the item ("Move up: students enrolled"). After a move, the editor tells a screen reader where the item landed ("students enrolled moved to position 1 of 2"). After a remove, focus goes to the previous item, or to the add button. A date that is not real is reported on leaving the field, and the editor says when the page can be saved. |
+| Editor | Every control is a core WordPress control with a visible label. The button that opens a tile's or chart's own source and date says which item it belongs to, whether it is open and whether it is filled in. Add, move and remove are buttons whose names include the item ("Move up: students enrolled"). After a move, the editor tells a screen reader where the item landed ("students enrolled moved to position 1 of 2"). After a remove, focus goes to the previous item, or to the add button. A date that is not real is reported on leaving the field, and the editor says when the page can be saved. |
 
 The block uses no JavaScript on the front end and no animation.
 

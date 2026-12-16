@@ -368,6 +368,77 @@ try {
 		check(`${enough} tiles clear it, and that is spoken`, !tiles.locked && tiles.notice === '' && tiles.said.includes('This page can be saved now.'), `${tiles.notice} ${tiles.said.join(' | ')}`);
 	}
 
+	// A tile's own source and date: opened and filled in by keyboard, saved with the tile, and required to have a date.
+	const lockState = () => page.evaluate(() => ({
+		locked: wp.data.select('core/editor').isPostSavingLocked(),
+		notice: (wp.data.select('core/notices').getNotices().find((n) => n.id.startsWith('uamswp-infographic-')) || {}).content || '',
+	}));
+	await page.evaluate(() => {
+		const block = wp.data.select('core/block-editor').getBlocks().find((b) => b.name === 'uamswp/infographic');
+		wp.data.dispatch('core/block-editor').selectBlock(block.clientId);
+	});
+	await canvas.locator('[id$="-tile-0-value"]').focus();
+	const ownName = (await blockAttributes()).tiles[0].label;
+	a = await tabTo(idEnds('-tile-0-source-toggle'), 'the first tile\'s source button');
+	check('the source button names its tile and starts closed', a.name === `Different source or date: ${ownName}` && (await canvas.locator(`[id="${a.id}"]`).getAttribute('aria-expanded')) === 'false', a.name);
+	await page.keyboard.press('Enter');
+	check('opening it says it is open', (await canvas.locator(`[id="${a.id}"]`).getAttribute('aria-expanded')) === 'true');
+	const arrow = await canvas.locator(`[id="${a.id}"] svg path`).boundingBox();
+	check('its arrow is drawn', arrow !== null && arrow.width > 0, JSON.stringify(arrow));
+	await page.keyboard.press('Tab');
+	a = await active();
+	check('the next stop is the source field', a.id.endsWith('-tile-0-source-text') && a.name === 'Source', `${a.id} "${a.name}"`);
+	await type('Office of Research');
+	let own = await lockState();
+	check('a tile with its own source and no date blocks the save, and the notice names the tile', own.locked && own.notice.endsWith(`needs a valid "as of" date for "${ownName}" before this page can be saved. Set it under "Different source or date".`), own.notice);
+	a = await tabTo(idEnds('-tile-0-source-date'), 'the tile\'s As of field', { max: 3 });
+	await type('2026-06');
+	await page.waitForTimeout(1500);
+	own = await lockState();
+	check('its own date clears the block', !own.locked && own.notice === '', own.notice);
+	const ownLine = canvas.locator('.uamswp-ig__item-source').first();
+	const ownText = ((await ownLine.textContent({ timeout: 15000 }).catch(() => '')) || '').replace(/\s+/g, ' ').trim();
+	check('the preview shows the tile\'s own source under it', ownText === 'Source: Office of Research, as of June 2026.', ownText);
+	const sharedText = (await canvas.locator('.uamswp-ig__source').first().textContent()).replace(/\s+/g, ' ').trim();
+	check('the block\'s line now says unless noted', sharedText === 'Unless noted, source: UAMS Office of the Registrar, as of Dec. 11, 2026.', sharedText);
+
+	// Moving the tile takes its open section along.
+	await tabTo(idEnds('-tile-0-down'), 'Move down on the first tile');
+	await page.keyboard.press('Enter');
+	await page.waitForTimeout(200);
+	const expanded = await canvas.locator('[id*="-tile-"][id$="-source-toggle"]').evaluateAll((els) => els.map((e) => `${e.getAttribute('aria-label')}=${e.getAttribute('aria-expanded')}`));
+	check('a filled-in section moves with its tile', expanded.length === 2 && expanded[0].endsWith('=false') && expanded[1] === `Different source or date (filled in): ${ownName}=true`, expanded.join(' | '));
+
+	// The block's own source and date are needed only while something uses them.
+	const setSources = async (change) => {
+		await page.evaluate((c) => {
+			const block = wp.data.select('core/block-editor').getBlocks().find((b) => b.name === 'uamswp/infographic');
+			const item = (i) => ({ ...i, sourceText: c.text, asOf: c.date });
+			window.igOwn = window.igOwn || block.attributes;
+			wp.data.dispatch('core/block-editor').updateBlockAttributes(block.clientId, {
+				sourceText: '',
+				asOf: '',
+				tiles: window.igOwn.tiles.map(item),
+				charts: c.charts ? window.igOwn.charts.map(item) : window.igOwn.charts,
+			});
+		}, change);
+		await page.waitForTimeout(300);
+		return lockState();
+	};
+	own = await setSources({ text: 'X', date: '2026-06', charts: true });
+	check('with a source and date on every item, the block\'s own can be empty', !own.locked, own.notice);
+	own = await setSources({ text: 'X', date: '2026-06', charts: false });
+	check('a chart with none of its own brings the block\'s back', own.locked && own.notice.endsWith('needs a source and an "as of" date before this page can be saved.'), own.notice);
+	own = await setSources({ text: '', date: '2026-06', charts: true });
+	check('with only dates on every item, the block still needs a source and no date', own.locked && own.notice.endsWith('needs a source before this page can be saved.'), own.notice);
+	own = await setSources({ text: 'X', date: '2026-02-30', charts: false });
+	check('one notice covers the block and its items', own.locked && /needs a source and an "as of" date before this page can be saved\. It also needs a valid "as of" date for "[^"]+", "[^"]+", under "Different source or date"\.$/.test(own.notice), own.notice);
+	await page.evaluate(() => {
+		const block = wp.data.select('core/block-editor').getBlocks().find((b) => b.name === 'uamswp/infographic');
+		wp.data.dispatch('core/block-editor').updateBlockAttributes(block.clientId, { sourceText: window.igOwn.sourceText, asOf: window.igOwn.asOf, tiles: window.igOwn.tiles, charts: window.igOwn.charts });
+	});
+	await page.waitForTimeout(1500);
+
 	// Deleting a block that was blocking the save says when the page can be saved, and only then.
 	await page.evaluate(() => {
 		window.igExtra = [1, 2].map(() => wp.blocks.createBlock('uamswp/infographic'));

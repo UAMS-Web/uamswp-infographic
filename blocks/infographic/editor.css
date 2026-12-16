@@ -54,6 +54,18 @@
 	gap: 0.5rem;
 }
 
+.uamswp-ig-editor__source-fields {
+	display: grid;
+	gap: 0.75rem;
+	margin-top: 0.5rem;
+	padding-left: 1rem;
+	border-left: 1px solid #949494;
+}
+
+.uamswp-ig-editor__source-fields .uamswp-ig-editor__help {
+	margin: 0;
+}
+
 .uamswp-ig-editor__add {
 	margin-top: 0.5rem;
 }

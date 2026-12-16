@@ -146,6 +146,14 @@
 	overflow-wrap: anywhere;
 }
 
+/* A tile's or chart's own source, under it. */
+.uamswp-ig .uamswp-ig__item-source {
+	margin: 0.5rem 0 0;
+	color: var(--uamswp-ig-muted);
+	font-size: 0.875rem;
+	overflow-wrap: anywhere;
+}
+
 /* At 12rem each with their gaps, two tiles need 25.5rem, three need 39rem and four need 52.5rem. */
 @container uamswp-ig (min-width: 25.5rem) {
 	.uamswp-ig .uamswp-ig__tiles:not(.uamswp-ig__tiles--1) {

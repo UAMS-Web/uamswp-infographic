@@ -15,12 +15,23 @@ Have three things ready: the numbers, where they come from (an office or a repor
 3. Under **Source and date**, type the **Source** (for example, "UAMS Office of the Registrar"), an optional **Source link** starting with `https://`, and the **As of** date as `2026-12-11`, or `2026-12` for a whole month.
 4. In the block itself, choose **Add a tile** for each big number. Type the **Value** exactly as it should appear ("1,652", "No. 1", "1 in 5", "$2.7 million") and a **Label** that reads after it ("students enrolled"). The **Detail** line is optional. Use two or more tiles: one alone blocks the save.
 5. Choose **Add a chart** for a comparison. Give it a **Title**, choose what the **Values are** (Number, Percent or Dollars), and fill in each row's **Label** and **Value**. Choose **Add a row** for more rows.
-6. Use **Move up**, **Move down** and **Remove** on any tile, chart or row to arrange them.
-7. To point readers to more, open **Link under the numbers (optional)** and fill in **Button text** and **Button link**. A line of text above the button is optional. If the button says only "Learn more", use **Extra words for screen readers** to say what about.
-8. Under **Width and background**, choose **Wide** or **Content** width, and **Auto**, **White** or **Gray**. Auto alternates with the UAMS blocks next to it.
-9. Save or update the page.
+6. If one tile or chart has another source or another date, open **Different source or date** in it and fill in what differs. See [Numbers from more than one source](#numbers-from-more-than-one-source).
+7. Use **Move up**, **Move down** and **Remove** on any tile, chart or row to arrange them.
+8. To point readers to more, open **Link under the numbers (optional)** and fill in **Button text** and **Button link**. A line of text above the button is optional. If the button says only "Learn more", use **Extra words for screen readers** to say what about.
+9. Under **Width and background**, choose **Wide** or **Content** width, and **Auto**, **White** or **Gray**. Auto alternates with the UAMS blocks next to it.
+10. Save or update the page.
 
-**Note:** the page cannot be saved while an Infographic block is missing its source or a valid "as of" date, or has only one tile. A notice at the top of the editor names the block and what it needs.
+**Note:** the page cannot be saved while any number is missing its source or a valid "as of" date, or while there is only one tile. A notice at the top of the editor names the block and what it needs.
+
+## Numbers from more than one source
+
+The **Source** and **As of** in the sidebar cover every tile and chart. When one of them is different, set it there and leave the rest alone.
+
+- **Another date, same source:** open **Different source or date** in that tile or chart and fill in **As of** only.
+- **Another source:** fill in **Source** and **As of**. Both are needed, because the block's date may not be true of another source's numbers.
+- **Every one is different:** fill in all of them, and leave the sidebar's **Source** and **As of** empty.
+
+The tile's or chart's own source and date are shown right under it. The line at the bottom then begins "Unless noted, source:" and covers the rest. A long source name makes a narrow tile taller, so use the shortest name readers will know.
 
 ## Limits
 
@@ -55,7 +66,7 @@ A shorter second row is centered. At **Content** width, and on smaller screens, 
 
 ## Keeping the numbers current
 
-Update the **As of** date every time you update a number. The date is printed on the page, so a visitor can tell how old the numbers are.
+Update the **As of** date every time you update a number, in the tile or chart itself when it has its own. The date is printed on the page, so a visitor can tell how old the numbers are.
 
 ## Reference
 

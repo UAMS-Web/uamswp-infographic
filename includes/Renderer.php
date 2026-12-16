@@ -8,6 +8,7 @@ use UAMSWeb\Infographic\Model\Chart;
 use UAMSWeb\Infographic\Model\Infographic;
 use UAMSWeb\Infographic\Model\More;
 use UAMSWeb\Infographic\Model\Row;
+use UAMSWeb\Infographic\Model\Source;
 use UAMSWeb\Infographic\Model\Tile;
 use UAMSWeb\Infographic\Model\Warning;
 
@@ -73,13 +74,15 @@ final class Renderer
      */
     public static function view(Infographic $infographic, array $warnings, string $id, string $wrapper_attributes, bool $show_warnings): array
     {
+        $source = $infographic->source;
         $charts = [];
 
         foreach ($infographic->charts as $index => $chart) {
-            $charts[] = self::chart($chart, $id.'-c'.($index + 1));
+            $charts[] = self::chart($chart, $id.'-c'.($index + 1), $source);
         }
 
-        $source = $infographic->source;
+        $items = $infographic->item_sources();
+        $own = array_filter($items, static fn (?Source $item): bool => $item instanceof Source);
         $more = $infographic->more;
 
         return [
@@ -90,16 +93,18 @@ final class Renderer
             'hide_heading' => $infographic->hide_heading,
             'intro' => $infographic->intro,
             'tiles' => array_map(
-                static fn (Tile $tile): array => ['value' => $tile->value, 'label' => $tile->label, 'detail' => $tile->detail],
+                static fn (Tile $tile): array => [
+                    'value' => $tile->value,
+                    'label' => $tile->label,
+                    'detail' => $tile->detail,
+                    'source' => self::source_line($tile->source?->over($source)),
+                ],
                 $infographic->tiles
             ),
             'tile_columns' => self::tile_columns(count($infographic->tiles)),
             'charts' => $charts,
-            'source' => [
-                'text' => $source->text,
-                'url' => $source->url,
-                'date' => ApDate::format($source->as_of) ?? '',
-            ],
+            // The block's line covers the items with no source of their own, and a block with no items yet.
+            'source' => $own === [] || count($own) < count($items) ? self::source_line($source, $own !== []) : null,
             'more' => $more instanceof More ? [
                 'text' => $more->text,
                 'label' => $more->label,
@@ -120,11 +125,28 @@ final class Renderer
     }
 
     /**
-     * One chart's view: its caption, column headers and rows in display order with their text and bar width.
+     * A source line's parts, or null when there is nothing to print.
      *
-     * @return array{id: string, title: string, label_heading: string, value_heading: string, rows: list<array{label: string, text: string, width: string}>}
+     * @param  bool  $has_exceptions  Whether some items name their own source or date, so the line says "Unless noted".
+     * @return ?array{text: string, url: string, date: string, has_exceptions: bool}
      */
-    private static function chart(Chart $chart, string $id): array
+    private static function source_line(?Source $source, bool $has_exceptions = false): ?array
+    {
+        if (! $source instanceof Source) {
+            return null;
+        }
+
+        $date = ApDate::format($source->as_of) ?? '';
+
+        return $source->text === '' && $date === '' ? null : ['text' => $source->text, 'url' => $source->url, 'date' => $date, 'has_exceptions' => $has_exceptions];
+    }
+
+    /**
+     * One chart's view: its caption, column headers, rows in display order with their text and bar width, and its own source.
+     *
+     * @return array{id: string, title: string, label_heading: string, value_heading: string, rows: list<array{label: string, text: string, width: string}>, source: ?array{text: string, url: string, date: string, has_exceptions: bool}}
+     */
+    private static function chart(Chart $chart, string $id, Source $shared): array
     {
         $rows = $chart->rows;
 
@@ -150,6 +172,7 @@ final class Renderer
             'label_heading' => $chart->label_heading !== '' ? $chart->label_heading : __('Item', 'uamswp-infographic'),
             'value_heading' => $chart->value_heading !== '' ? $chart->value_heading : __('Value', 'uamswp-infographic'),
             'rows' => $out,
+            'source' => self::source_line($chart->source?->over($shared)),
         ];
     }
 
@@ -195,6 +218,14 @@ final class Renderer
             Warning::DATE_INVALID => __('The "as of" date is not shown: use a real date or month.', 'uamswp-infographic'),
             Warning::SOURCE_MISSING => __('Add the source of these numbers.', 'uamswp-infographic'),
             Warning::DATE_MISSING => __('Add the date these numbers were true.', 'uamswp-infographic'),
+            /* translators: %s: the tile's label or the chart's title. */
+            Warning::ITEM_LINK_ALONE => sprintf(__('The source link for "%s" is not shown: it needs the name of its source.', 'uamswp-infographic'), ...$args),
+            /* translators: %s: the tile's label or the chart's title. */
+            Warning::ITEM_URL_INVALID => sprintf(__('The source link for "%s" is not shown: it must start with http:// or https://.', 'uamswp-infographic'), ...$args),
+            /* translators: %s: the tile's label or the chart's title. */
+            Warning::ITEM_DATE_MISSING => sprintf(__('"%s" has its own source, so add the date its numbers were true.', 'uamswp-infographic'), ...$args),
+            /* translators: %s: the tile's label or the chart's title. */
+            Warning::ITEM_DATE_INVALID => sprintf(__('The "as of" date for "%s" is not shown: use a real date or month.', 'uamswp-infographic'), ...$args),
             Warning::MORE_INCOMPLETE => __('The link under the numbers is not shown: it needs both button text and a link.', 'uamswp-infographic'),
             Warning::MORE_URL_INVALID => __('The link under the numbers is not shown: it must start with http:// or https://.', 'uamswp-infographic'),
             Warning::HEADING_MISSING => __('Add a heading. Screen reader users find the block by it.', 'uamswp-infographic'),

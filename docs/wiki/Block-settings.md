@@ -15,11 +15,34 @@ The block keeps nothing in the database beyond the post. Its settings are attrib
 
 | Setting | Attribute | Values | Default | Effect |
 | --- | --- | --- | --- | --- |
-| **Source** | `sourceText` | Text | Empty | Required. Who the numbers come from, shown as "Source: *name*". |
+| **Source** | `sourceText` | Text | Empty | Required, unless every tile and chart has its own. Who the numbers come from, shown as "Source: *name*". |
 | **Source link (optional)** | `sourceUrl` | A web address | Empty | Makes the source name a link. An address that does not start with `http://` or `https://` is dropped. |
-| **As of** | `asOf` | `YYYY-MM-DD`, or `YYYY-MM` for a whole month | Empty | Required. Shown after the source in AP style: "as of Dec. 11, 2026" or "as of November 2026". A date that is not a real date is not shown. |
+| **As of** | `asOf` | `YYYY-MM-DD`, or `YYYY-MM` for a whole month | Empty | Required, unless every tile and chart has its own source or date. Shown after the source in AP style: "as of Dec. 11, 2026" or "as of November 2026". A date that is not a real date is not shown. |
 
-**Note:** the page cannot be saved while the block has no source, has an "as of" date that is missing or not a real date, or has only one tile. A notice at the top of the editor names the block and what it needs.
+**Note:** the page cannot be saved while a tile or chart has no source or no real "as of" date, its own or the block's, or while there is only one tile. A notice at the top of the editor names the block and what it needs.
+
+### A tile's or chart's own source and date
+
+Each tile and each chart has a section named **Different source or date**. It starts closed, and it is optional. Its fields are saved with the tile or chart, under the same keys as the block's: `sourceText`, `sourceUrl` and `asOf`.
+
+| Filled in | What the page shows under the tile or chart |
+| --- | --- |
+| Nothing | Nothing. The block's source and date cover it. |
+| **As of** only | The block's source with this date. |
+| **Source** and **As of** | This source and this date. |
+| **Source** without **As of** | The page cannot be saved. The block's date is never shown with another source. |
+
+**Source link (optional)** makes the tile's or chart's own source name a link. It needs a name in **Source**.
+
+The line under all the numbers changes to match:
+
+| Tiles and charts with their own source or date | The block's line |
+| --- | --- |
+| None | "Source: *name*, as of Dec. 11, 2026." |
+| Some | "Unless noted, source: *name*, as of Dec. 11, 2026." |
+| All | Not shown, even when the block's fields are filled in. |
+
+A chart has one source for all its rows.
 
 ## Tiles
 
@@ -30,6 +53,7 @@ Each tile is one big number. `tiles` is a list of 2 to **8** tiles, or none; til
 | **Value** | `value` | Yes | Shown exactly as typed: "1,652", "No. 1", "1 in 5", "$2.7 million". See [Writing numbers in AP style](Writing-numbers-in-AP-style.md). |
 | **Label** | `label` | Yes | What the value counts. It reads after the value: "62 programs". |
 | **Detail (optional)** | `detail` | No | A second line under the label. Markup is cleaned as in **Intro**. |
+| **Different source or date** | `sourceText`, `sourceUrl`, `asOf` | No | See [A tile's or chart's own source and date](#a-tiles-or-charts-own-source-and-date). |
 
 A tile with no value or no label is not shown.
 
@@ -44,6 +68,7 @@ A tile with no value or no label is not shown.
 | **Order** | `sort` | `entered` or `descending` (shown as As entered and Largest first) | `entered` | Keeps the rows as entered, or shows the largest first. |
 | **Name of the label column, for screen readers** | `labelHeading` | Text | "Item" | The table's first column header, such as "College". |
 | **Name of the value column, for screen readers** | `valueHeading` | Text | "Value" | The table's second column header, such as "Programs". |
+| **Different source or date** | `sourceText`, `sourceUrl`, `asOf` | As for the block | Empty | See [A tile's or chart's own source and date](#a-tiles-or-charts-own-source-and-date). |
 
 Each row in `rows`:
 

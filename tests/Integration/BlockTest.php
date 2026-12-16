@@ -87,6 +87,16 @@ final class BlockTest extends IntegrationTestCase
         );
     }
 
+    public function test_items_with_their_own_source_print_it_and_the_block_says_unless_noted(): void
+    {
+        $html = $this->parse($this->render($this->fixture('item-sources')));
+
+        $this->assertSame(4, $html->count('//p[@class="uamswp-ig__item-source"]'));
+        $this->assertSame('Source: UAMS Office of Research, as of June 2026.', $html->text('//figure/p[@class="uamswp-ig__item-source"]'));
+        $this->assertSame('Unless noted, source: UAMS Office of the Registrar, as of Dec. 11, 2026.', $html->text('//p[@class="uamswp-ig__source"]'));
+        $this->assertSame(0, $this->parse($this->render($this->fixture('own-sources')))->count('//p[@class="uamswp-ig__source"]'));
+    }
+
     public function test_the_anchor_and_extra_class_reach_the_wrapper(): void
     {
         $section = $this->parse($this->render(['anchor' => 'by-the-numbers', 'className' => 'is-style-test'] + $this->fixture('empty')))->first('//section');
@@ -105,7 +115,7 @@ final class BlockTest extends IntegrationTestCase
         $this->assertStringNotContainsString('<img', $markup);
         $this->assertStringNotContainsString('javascript:', $markup);
         $this->assertSame(0, $html->count('//script | //img | //*[@onerror] | //*[@onclick] | //*[@onmouseover]'));
-        $this->assertSame(12, $html->count('//body//text()[contains(., \'">alert(1)\')]'));
+        $this->assertSame(14, $html->count('//body//text()[contains(., \'">alert(1)\')]'));
         $this->assertSame(0, $html->count('//p[@class="uamswp-ig__source"]/a'));
     }
 

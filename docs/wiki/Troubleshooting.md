@@ -37,15 +37,16 @@ The Infographic block "<heading>" needs a source and an "as of" date before this
 The Infographic block "<heading>" needs a source before this page can be saved.
 The Infographic block "<heading>" needs a valid "as of" date before this page can be saved.
 The Infographic block "<heading>" needs a second tile before this page can be saved. Add one, or remove the only tile.
+The Infographic block "<heading>" needs a valid "as of" date for "<tile or chart>" before this page can be saved. Set it under "Different source or date".
 ```
 
-When a second tile and something else are both missing, one notice names them together.
+When more than one thing is missing, one notice names them together.
 
 A block with no heading is named "An Infographic block with no heading" instead.
 
-**Cause:** every block must say where its numbers come from and when they were true, and tiles are made to sit side by side, so the editor holds the save until the source and date are set and there is not just one tile.
+**Cause:** every number must have a source and a date it was true, and tiles are made to sit side by side, so the editor holds the save until the source and date are set and there is not just one tile.
 
-**Fix:** select the block, and in the sidebar under **Source and date**, fill in **Source** and **As of**. For the tile, add a second one with a value and a label, or remove the only one. The notice clears as soon as nothing is missing.
+**Fix:** select the block, and in the sidebar under **Source and date**, fill in **Source** and **As of**. When the notice names a tile or chart, open **Different source or date** in it and fill in **As of**, or clear its **Source** to use the block's. For the second tile, add one with a value and a label, or remove the only one. The notice clears as soon as nothing is missing.
 
 ## Not a real date under As of
 
@@ -65,6 +66,10 @@ A **Check this block:** list appears in the editor's preview of the block. Each 
 | `Add the date these numbers were true.` | **As of** is empty. Fill it in under **Source and date**. |
 | `The "as of" date is not shown: use a real date or month.` | **As of** is not a real date. See [Not a real date under As of](#not-a-real-date-under-as-of). |
 | `The source link is not shown: it must start with http:// or https://.` | **Source link** is not a web address. Type the full address, or leave it empty. |
+| `"<name>" has its own source, so add the date its numbers were true.` | That tile or chart has a **Source** under **Different source or date** and no **As of**. Fill it in, or clear its **Source**. |
+| `The "as of" date for "<name>" is not shown: use a real date or month.` | That tile's or chart's own **As of** is not a real date. See [Not a real date under As of](#not-a-real-date-under-as-of). |
+| `The source link for "<name>" is not shown: it needs the name of its source.` | That tile or chart has a **Source link** and no **Source**. Fill in **Source**, or clear the link. |
+| `The source link for "<name>" is not shown: it must start with http:// or https://.` | That tile's or chart's own **Source link** is not a web address. Type the full address, or leave it empty. |
 | `Add a heading. Screen reader users find the block by it.` | **Heading** is empty. Type one; to keep it off the screen, turn on **Hide the heading visually**. |
 | `Add a tile or a chart.` | The block has nothing to show. Choose **Add a tile** or **Add a chart**. |
 | `Tile <n> is not shown because it has no label.` | Fill in the tile's **Label**, or remove the tile. |
