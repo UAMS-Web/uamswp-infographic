@@ -96,6 +96,11 @@ async function blockAttributes() {
 	});
 }
 
+// Everything sent to the editor's live regions since the last call, which a screen reader reads aloud.
+async function spoken() {
+	return page.evaluate(() => window.igSpoken.splice(0));
+}
+
 async function type(text) {
 	await page.keyboard.type(text);
 }
@@ -115,6 +120,14 @@ try {
 	// Close the welcome guide, which would otherwise hold focus. A preference read and set, not a click.
 	await page.evaluate(() => wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false));
 	await page.waitForTimeout(500);
+	await page.evaluate(() => {
+		window.igSpoken = [];
+		for (const id of ['a11y-speak-polite', 'a11y-speak-assertive']) {
+			const region = document.getElementById(id);
+			// The API adds a non-breaking space to a repeated message, so spaces are evened out.
+			new MutationObserver(() => region.textContent.trim() && window.igSpoken.push(region.textContent.replace(/\s+/g, ' ').trim())).observe(region, { childList: true, characterData: true, subtree: true });
+		}
+	});
 	const canvas = page.frameLocator('iframe[name="editor-canvas"]');
 	await canvas.locator('.editor-post-title__input, [aria-label="Add title"]').first().waitFor();
 
@@ -158,8 +171,11 @@ try {
 
 	a = await tabTo(idEnds('-tile-1-up'), 'Move up on the second tile');
 	check('the move button names its tile', a.name === 'Move up: students enrolled', a.name);
+	await spoken();
 	await page.keyboard.press('Enter');
 	await page.waitForTimeout(200);
+	let said = await spoken();
+	check('moving a tile says where it landed', said.includes('students enrolled moved to position 1 of 2.'), said.join(' | '));
 	a = await active();
 	let attrs = await blockAttributes();
 	check('moving up reorders the tiles', attrs.tiles.map((t) => t.label).join('|') === 'students enrolled|programs', attrs.tiles.map((t) => t.label).join('|'));
@@ -216,10 +232,13 @@ try {
 	await page.keyboard.press('Tab');
 	await type('1');
 	a = await tabTo(idEnds('-chart-0-row-3-up'), 'Move up on the new row');
+	await spoken();
 	for (let i = 0; i < 3; i++) {
 		await page.keyboard.press('Enter');
 		await page.waitForTimeout(150);
 	}
+	said = await spoken();
+	check('each move of a row says where it landed', [3, 2, 1].every((n) => said.includes(`Temporary (Programs by college) moved to position ${n} of 4.`)), said.join(' | '));
 	a = await active();
 	check('focus stays with a row moved three times', a.id.endsWith('-chart-0-row-0-up') && a.name.startsWith('Move up: Temporary'), `${a.id} "${a.name}"`);
 	a = await tabTo(idEnds('-chart-0-row-0-remove'), 'Remove on the first row');
@@ -251,9 +270,17 @@ try {
 	await type('2026-13-01');
 	locked = await page.evaluate(() => wp.data.select('core/editor').isPostSavingLocked());
 	check('a date that does not exist keeps saving locked', locked === true);
+	await spoken();
+	await page.keyboard.press('Tab');
+	await page.waitForTimeout(200);
+	said = await spoken();
+	check('leaving the field says the date is not real', said.some((s) => s.startsWith('Not a real date.')), said.join(' | '));
+	await page.keyboard.press('Shift+Tab');
 	await page.keyboard.press('ControlOrMeta+A');
 	await type('2026-12-11');
-	await page.waitForTimeout(200);
+	await page.waitForTimeout(1500);
+	said = await spoken();
+	check('setting a real date says the page can be saved, once', said.filter((s) => s === 'This page can be saved now.').length === 1, said.join(' | '));
 	locked = await page.evaluate(() => wp.data.select('core/editor').isPostSavingLocked());
 	notice = await page.evaluate(() => wp.data.select('core/notices').getNotices().filter((n) => n.id.startsWith('uamswp-infographic-')).length);
 	check('saving unlocks once both are set, and the notice goes', locked === false && notice === 0);

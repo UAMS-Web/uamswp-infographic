@@ -9,9 +9,10 @@
  * The heading, source, date, background and width are set in the sidebar.
  * Tiles and charts are edited in the block itself while it is selected, each
  * in its own group with add, remove and move buttons whose names include the
- * item. After a remove, focus goes to the previous item's first field, or to
- * the add button when there is no previous item. While the source or the
- * date is missing, saving the post is locked and a notice names the block.
+ * item. After a move, the item's new position is spoken. After a remove, focus
+ * goes to the previous item's first field, or to the add button when there is
+ * no previous item. While the source or the date is missing, saving the post is
+ * locked and a notice names the block; when both are set, that is spoken too.
  */
 ( function ( wp ) {
 	'use strict';
@@ -112,6 +113,15 @@
 		}
 		/* translators: %s: the block's name. */
 		return sprintf( __( '%s needs a valid "as of" date before this page can be saved.', 'uamswp-infographic' ), name );
+	}
+
+	/* What a screen reader says once the block has its source and date: whether the page can be saved now. */
+	function unlockedMessage( attributes ) {
+		if ( ! wp.data.select( 'core/editor' ).isPostSavingLocked() ) {
+			return __( 'This page can be saved now.', 'uamswp-infographic' );
+		}
+		/* translators: %s: the block's name. */
+		return sprintf( __( '%s has its source and date. Something else on this page still needs attention before it can be saved.', 'uamswp-infographic' ), blockName( attributes ) );
 	}
 
 	/* A copy of the list with one item replaced, removed or moved. */
@@ -217,10 +227,18 @@
 		);
 	}
 
+	/* What a screen reader says after a move: the item and where it is now, counting from 1. */
+	function movedMessage( name, index, count ) {
+		/* translators: 1: the item's name, 2: its new position, 3: how many items there are. */
+		return sprintf( __( '%1$s moved to position %2$d of %3$d.', 'uamswp-infographic' ), name, index + 1, count );
+	}
+
 	/*
 	 * Move focus to an element of the block's editing form after the next render,
-	 * by id. The form renders in the editor canvas, which is an iframe, so the
-	 * element is found through the form's own document.
+	 * by id, and then speak a message when one is given. It is spoken after the
+	 * focus moves, so the newly focused element's name does not cut it off.
+	 * The form renders in the editor canvas, which is an iframe, so the element is
+	 * found through the form's own document.
 	 */
 	function useFocusAfterRender( rootRef ) {
 		var state = useState( null );
@@ -232,16 +250,21 @@
 				if ( ! target || ! rootRef.current ) {
 					return;
 				}
-				var node = rootRef.current.ownerDocument.getElementById( target );
+				var node = rootRef.current.ownerDocument.getElementById( target.id );
 				if ( node ) {
 					node.focus();
+				}
+				if ( target.message ) {
+					wp.a11y.speak( target.message );
 				}
 				setTarget( null );
 			},
 			[ target ]
 		);
 
-		return setTarget;
+		return function ( id, message ) {
+			setTarget( { id: id, message: message } );
+		};
 	}
 
 	function TilesEditor( props ) {
@@ -320,11 +343,11 @@
 						count: tiles.length,
 						onUp: function () {
 							props.setAttributes( { tiles: moved( tiles, index, index - 1 ) } );
-							focus( prefix + '-tile-' + ( index - 1 ) + '-up' );
+							focus( prefix + '-tile-' + ( index - 1 ) + '-up', movedMessage( itemName, index - 1, tiles.length ) );
 						},
 						onDown: function () {
 							props.setAttributes( { tiles: moved( tiles, index, index + 1 ) } );
-							focus( prefix + '-tile-' + ( index + 1 ) + '-down' );
+							focus( prefix + '-tile-' + ( index + 1 ) + '-down', movedMessage( itemName, index + 1, tiles.length ) );
 						},
 						onRemove: function () {
 							props.setAttributes( { tiles: removed( tiles, index ) } );
@@ -420,11 +443,11 @@
 						count: rows.length,
 						onUp: function () {
 							props.onChange( moved( rows, index, index - 1 ) );
-							focus( prefix + '-row-' + ( index - 1 ) + '-up' );
+							focus( prefix + '-row-' + ( index - 1 ) + '-up', movedMessage( itemName, index - 1, rows.length ) );
 						},
 						onDown: function () {
 							props.onChange( moved( rows, index, index + 1 ) );
-							focus( prefix + '-row-' + ( index + 1 ) + '-down' );
+							focus( prefix + '-row-' + ( index + 1 ) + '-down', movedMessage( itemName, index + 1, rows.length ) );
 						},
 						onRemove: function () {
 							props.onChange( removed( rows, index ) );
@@ -559,11 +582,11 @@
 						count: charts.length,
 						onUp: function () {
 							props.setAttributes( { charts: moved( charts, index, index - 1 ) } );
-							focus( prefix + '-chart-' + ( index - 1 ) + '-up' );
+							focus( prefix + '-chart-' + ( index - 1 ) + '-up', movedMessage( chartName, index - 1, charts.length ) );
 						},
 						onDown: function () {
 							props.setAttributes( { charts: moved( charts, index, index + 1 ) } );
-							focus( prefix + '-chart-' + ( index + 1 ) + '-down' );
+							focus( prefix + '-chart-' + ( index + 1 ) + '-down', movedMessage( chartName, index + 1, charts.length ) );
 						},
 						onRemove: function () {
 							props.setAttributes( { charts: removed( charts, index ) } );
@@ -605,6 +628,7 @@
 		var attributes = props.attributes;
 		var setAttributes = props.setAttributes;
 		var dateValid = ! ( attributes.asOf || '' ).trim() || isValidAsOf( attributes.asOf );
+		var dateError = __( 'Not a real date. Use YYYY-MM-DD (2026-12-11), or YYYY-MM (2026-12) for a whole month.', 'uamswp-infographic' );
 
 		return el(
 			blockEditor.InspectorControls,
@@ -698,12 +722,18 @@
 						label: __( 'As of', 'uamswp-infographic' ),
 						help: dateValid
 							? __( 'The date the numbers were true, as YYYY-MM-DD (2026-12-11), or YYYY-MM (2026-12) for a whole month.', 'uamswp-infographic' )
-							: __( 'Not a real date. Use YYYY-MM-DD (2026-12-11), or YYYY-MM (2026-12) for a whole month.', 'uamswp-infographic' ),
+							: dateError,
 						placeholder: 'YYYY-MM-DD',
 						value: attributes.asOf || '',
 						'aria-invalid': dateValid ? undefined : true,
 						onChange: function ( value ) {
 							setAttributes( { asOf: value } );
+						},
+						// Spoken on leaving the field, not on each key, because a date is not real until it is finished.
+						onBlur: function () {
+							if ( ! dateValid ) {
+								wp.a11y.speak( dateError );
+							}
 						},
 					} )
 				)
@@ -747,9 +777,13 @@
 		var key = 'uamswp-infographic-' + clientId;
 		var needs = missing( attributes );
 		var message = needs.length ? lockMessage( attributes, needs ) : '';
+		var previous = useRef( message );
 
 		useEffect(
 			function () {
+				var wasLocked = previous.current !== '';
+				previous.current = message;
+
 				var editor = wp.data.dispatch( 'core/editor' );
 				var notices = wp.data.dispatch( 'core/notices' );
 				if ( ! editor || typeof editor.lockPostSaving !== 'function' ) {
@@ -764,6 +798,15 @@
 					editor.unlockPostSaving( key );
 					if ( notices ) {
 						notices.removeNotice( key );
+					}
+					if ( wasLocked ) {
+						// Wait for a pause: a date is valid for a moment at YYYY-MM while a full one is typed.
+						var timer = setTimeout( function () {
+							wp.a11y.speak( unlockedMessage( attributes ) );
+						}, 1000 );
+						return function () {
+							clearTimeout( timer );
+						};
 					}
 				}
 			},
