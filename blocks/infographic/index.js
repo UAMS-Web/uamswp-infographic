@@ -124,6 +124,23 @@
 		return sprintf( __( '%s has its source and date. Something else on this page still needs attention before it can be saved.', 'uamswp-infographic' ), blockName( attributes ) );
 	}
 
+	/*
+	 * Say that the page can be saved, after a block that was blocking the save
+	 * goes away. A block also goes away for a moment when it is moved into
+	 * another block, and when the editor switches to its code view or to
+	 * another post, so this waits and then checks that it was deleted.
+	 */
+	function speakIfRemoved( clientId ) {
+		var editor = wp.data.select( 'core/editor' );
+		var postId = editor.getCurrentPostId();
+		setTimeout( function () {
+			var deleted = editor.getCurrentPostId() === postId && ! wp.data.select( 'core/block-editor' ).getBlock( clientId );
+			if ( deleted && ! editor.isPostSavingLocked() ) {
+				wp.a11y.speak( __( 'This page can be saved now.', 'uamswp-infographic' ) );
+			}
+		}, 1000 );
+	}
+
 	/* A copy of the list with one item replaced, removed or moved. */
 	function replaced( list, index, item ) {
 		var copy = list.slice();
@@ -822,6 +839,9 @@
 				}
 				if ( notices ) {
 					notices.removeNotice( key );
+				}
+				if ( previous.current !== '' ) {
+					speakIfRemoved( clientId );
 				}
 			};
 		}, [] );
