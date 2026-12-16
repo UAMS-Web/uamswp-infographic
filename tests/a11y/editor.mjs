@@ -106,14 +106,17 @@ async function type(text) {
 }
 
 try {
-	// Sign in with the keyboard.
+	// Sign in, in one step: WordPress moves focus back to the user name shortly after its login page
+	// loads, so typed keys can land in the wrong field. The keyboard pass starts in the editor.
 	await page.goto(`${url}/wp-login.php`);
-	await page.focus('#user_login');
-	await type(user);
-	await page.keyboard.press('Tab');
-	await type(pass);
-	await page.keyboard.press('Enter');
-	await page.waitForURL(/wp-admin/);
+	await Promise.all([
+		page.waitForURL(/wp-admin/),
+		page.evaluate(([name, password]) => {
+			document.getElementById('user_login').value = name;
+			document.getElementById('user_pass').value = password;
+			document.getElementById('loginform').submit();
+		}, [user, pass]),
+	]);
 
 	await page.goto(`${url}/wp-admin/post-new.php`);
 	await page.waitForFunction(() => window.wp && wp.data && wp.data.select('core/editor') && wp.data.select('core/block-editor'));
