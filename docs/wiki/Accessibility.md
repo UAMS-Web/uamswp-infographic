@@ -28,7 +28,7 @@ These checks ran on Dec. 11, 2026, for v0.1.0, in Google Chrome for Testing 158 
 - **axe-core in the editor:** no violations in the block's editing form or its sidebar.
 - **Sample pages on a local copy of uamshealth.com:** five pages of sample blocks (tiles, bar charts, both together, between theme Section blocks, and limits with edge cases), built in the editor and saved through WordPress, were checked with the same axe-core version and the WCAG 2.0 and 2.1 A and AA rules, at 1280 and 320 pixels, with the site's own stylesheets. Each block's markup matched the live page byte for byte. No violations, and no page scrolled sideways. axe-core left two contrast results for a person to decide; measured by hand, the intro text is 15.2:1, the source line 6.4:1 and the underlined links 7.3:1, all above the 4.5:1 AA minimum. The theme's header and footer were not part of this check.
 
-The scripts are in the repository's `tests/a11y/` folder, and `npm run test:a11y` runs the page checks (the repository's README has the details).
+The page checks (axe-core, reflow and tile rows on the sample blocks) and the keyboard check of the editor run on every pull request, and a failure blocks the merge. They use the block's own stylesheet, not the UAMS 2020 theme's. The scripts are in the repository's `tests/a11y/` folder, and the repository's README says how to run them by hand.
 
 ## Still to check by hand before wide use
 

@@ -1,0 +1,12 @@
+{
+	"preferredVersions": {
+		"wp": "7.0.8",
+		"php": "8.4"
+	},
+	"steps": [
+		{
+			"step": "activatePlugin",
+			"pluginPath": "uamswp-infographic/uamswp-infographic.php"
+		}
+	]
+}
