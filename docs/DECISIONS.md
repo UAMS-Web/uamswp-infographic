@@ -200,3 +200,13 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 **Rejected.** Publishing on every push to `main`: it would show editors settings that no site has yet. Keeping the template's manual-only trigger: it leaves the wiki behind the release whenever the step is forgotten. Putting the settings reference in the README: the skill keeps long-form reference in the wiki and the README to overview and getting started.
 
 **Companion.** https://github.com/UAMS-Web/uamswp-infographic/issues/9
+
+## 2026-12-16 A value under 0.01 shows its first two digits (#34)
+
+**Decision.** `NumberFormat` writes at most two decimal places, as before, except for a value above zero and under 0.01, which shows its first two digits: 0.004 is "0.004", 0.00456 is "0.0046". It applies to numbers, percentages and dollars, and stops at ten decimal places. This changes the two-decimal-place rule in the entry of 2026-12-11 (#2).
+
+**Why.** At two decimal places 0.004% read as "0%", which states that there is none, and 0.005% read as "0.01%", twice the value.
+
+**Rejected.** "Less than 0.01%", which hides a number the editor has and typed. One digit in place of two, which shows 0.0015 as "0.002". More decimal places for every value, which changes numbers that already read well.
+
+**Companion.** https://github.com/UAMS-Web/uamswp-infographic/issues/34
