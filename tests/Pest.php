@@ -8,9 +8,12 @@
  */
 
 declare(strict_types=1);
+
+use PHPUnit\Framework\TestCase;
 use UAMSWeb\Infographic\Renderer;
 use UAMSWeb\Infographic\Sanitizer;
 use UAMSWeb\Infographic\Tests\Support\Html;
+use UAMSWeb\Infographic\Tests\Support\Json;
 
 use function Brain\Monkey\setUp;
 use function Brain\Monkey\tearDown;
@@ -31,6 +34,7 @@ uses()
         setUp();
     })
     ->afterEach(function (): void {
+        assert($this instanceof TestCase);
         $this->addToAssertionCount(Mockery::getContainer()->mockery_getExpectationCount());
 
         tearDown();
@@ -44,14 +48,7 @@ uses()
  */
 function load_fixture(string $name): array
 {
-    $json = file_get_contents(__DIR__.'/Fixtures/'.$name.'.json');
-    $data = json_decode((string) $json, true, 512, JSON_THROW_ON_ERROR);
-
-    if (! is_array($data)) {
-        throw new RuntimeException('Fixture '.$name.' is not a JSON object.');
-    }
-
-    return $data;
+    return Json::file(__DIR__.'/Fixtures/'.$name.'.json');
 }
 
 /**

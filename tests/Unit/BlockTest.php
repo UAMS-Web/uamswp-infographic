@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 use Brain\Monkey\Functions;
 use UAMSWeb\Infographic\Block;
+use UAMSWeb\Infographic\Tests\Support\Json;
 
 beforeEach(function (): void {
     if (! defined('UAMSWP_INFOGRAPHIC_FILE')) {
@@ -80,11 +81,11 @@ it('leaves a stylesheet\'s version alone when its file is missing, and adds no h
 });
 
 it('declares the block name block.json declares', function (): void {
-    $json = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/blocks/infographic/block.json'), true);
+    $json = Json::file(dirname(__DIR__, 2).'/blocks/infographic/block.json');
 
     expect($json['name'])->toBe(Block::NAME)
         ->and($json['apiVersion'])->toBe(3)
-        ->and(array_keys($json['attributes']))->toBe([
+        ->and(array_keys(Json::object($json['attributes'])))->toBe([
             'heading', 'headingLevel', 'hideHeading', 'intro', 'tiles', 'charts',
             'sourceText', 'sourceUrl', 'asOf', 'backgroundColor', 'contentWidth',
         ]);
@@ -147,12 +148,19 @@ it('hands the editor its choices and limits from PHP', function (): void {
     Functions\expect('wp_add_inline_script')
         ->once()
         ->with(Block::EDITOR_HANDLE, Mockery::on(static function (string $script): bool {
-            $data = json_decode(substr($script, strlen('window.uamswpInfographic = '), -1), true);
+            $data = Json::decode(substr($script, strlen('window.uamswpInfographic = '), -1));
 
             return str_starts_with($script, 'window.uamswpInfographic = ')
                 && $data['limits'] === ['tiles' => 8, 'charts' => 3, 'rows' => 12, 'minRows' => 2]
-                && $data['backgrounds'][2] === ['value' => 'bg-auto', 'label' => 'Auto']
-                && $data['widths'][1] === ['value' => 'content', 'label' => 'Content (630px)'];
+                && $data['backgrounds'] === [
+                    ['value' => 'bg-white', 'label' => 'White'],
+                    ['value' => 'bg-gray', 'label' => 'Gray'],
+                    ['value' => 'bg-auto', 'label' => 'Auto'],
+                ]
+                && $data['widths'] === [
+                    ['value' => 'wide', 'label' => 'Wide (1020px)'],
+                    ['value' => 'content', 'label' => 'Content (630px)'],
+                ];
         }), 'before');
 
     Block::editor_data();

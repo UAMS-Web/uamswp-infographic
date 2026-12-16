@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 use UAMSWeb\Infographic\Model\Warning;
 use UAMSWeb\Infographic\Renderer;
+use UAMSWeb\Infographic\Tests\Support\Json;
 
 it('renders basic.json as a labeled section with tiles, a table and a source line', function (): void {
     $html = parse_html(render_attributes(load_fixture('basic')));
@@ -134,7 +135,7 @@ it('spells out a month-precision date', function (): void {
 });
 
 it('writes the source line from whichever parts are present', function (array $attributes, ?string $expected): void {
-    $html = parse_html(render_attributes($attributes + ['heading' => 'H', 'tiles' => [['value' => '1', 'label' => 'x']]]));
+    $html = parse_html(render_attributes(Json::object($attributes + ['heading' => 'H', 'tiles' => [['value' => '1', 'label' => 'x']]])));
 
     expect($html->text('//p[@class="uamswp-ig__source"]'))->toBe($expected);
 })->with([
@@ -162,7 +163,8 @@ it('turns every warning code into a sentence', function (): void {
     stub_wordpress_output();
 
     foreach ((new ReflectionClass(Warning::class))->getConstants() as $code) {
-        $message = Renderer::message(new Warning((string) $code, ['A', 'B', 3]));
+        assert(is_string($code));
+        $message = Renderer::message(new Warning($code, ['A', 'B', 3]));
 
         expect($message)->not->toBe($code)->and($message)->toEndWith('.');
     }
