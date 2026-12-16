@@ -8,7 +8,9 @@ The plugin is public and runs its checks in GitHub Actions, from `.github/workfl
 | `legs` | The chain's `runner-legs.yml`, at the same tag | Fails when a job of the `checks` call did not run on the runners its classification names. |
 | `integration` | `composer test:integration`, single site and multisite | A plain job beside the call, because its MySQL service and WordPress download are not in the chain. It downloads WordPress 7.0.8, the version most sites run. |
 | `spell` | `npm ci`, then `npm run spell` | cspell over the repository with `cspell.json` and `project-words.txt`, as the shared `spell-check` skill sets it up. It refuses a run that checked fewer than 30 files. A flagged word is reworded first; a dictionary entry needs a stated reason. |
-| `CI` | Reads the results of `checks`, `legs`, `integration` and `spell` | The one check a ruleset requires from this workflow. It runs `if: always()` and fails unless every needed job reports `success`; a `skipped` or `cancelled` job fails it. In a private repository with `RUN_REMOTE_CI` off, the other jobs are skipped and `CI` succeeds after printing that no chain ran. |
+| `a11y-pages` | `npm ci`, then `npm run test:a11y` | axe-core, reflow and tile rows on the sample blocks, in the runner's Chrome. It needs no WordPress. |
+| `a11y-editor` | `npm run a11y:site`, then `npm run a11y:editor` | Drives the block editor with the keyboard alone, on a WordPress Playground site that lasts as long as the job. `tests/a11y/blueprint.json` pins that site's WordPress version. |
+| `CI` | Reads the results of every job above | The one check a ruleset requires from this workflow. It runs `if: always()` and fails unless every needed job reports `success`; a `skipped` or `cancelled` job fails it. In a private repository with `RUN_REMOTE_CI` off, the other jobs are skipped and `CI` succeeds after printing that no chain ran. |
 
 The setup action (`.github/actions/setup/action.yml`) installs the integration suite's Composer dependencies by default, because the chain's PHPStan job needs them.
 

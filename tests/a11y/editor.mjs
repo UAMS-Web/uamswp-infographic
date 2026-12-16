@@ -306,7 +306,7 @@ try {
 	check('the preview shows the link under the numbers', linkText.startsWith('See all programs'), linkText);
 
 	// The preview draws the background the editor picks, not only the default.
-	const previewBackground = () => canvas.locator('section.uamswp-ig').first().evaluate((el) => [...el.classList].filter((c) => c.startsWith('bg-')).join(' '));
+	const previewBackground = () => canvas.locator('section.uamswp-ig').first().evaluate((el) => [...el.classList].filter((c) => c.startsWith('bg-')).join(' '), null, { timeout: 1000 });
 	await tabTo((x) => x.where === 'main' && x.tag === 'BUTTON' && x.name === 'Width and background', 'the Width and background panel');
 	await page.keyboard.press('Enter');
 	for (const [label, value, color] of [['Gray', 'bg-gray', 'rgb(250, 248, 249)'], ['White', 'bg-white', 'rgb(255, 255, 255)'], ['Auto', 'bg-auto', '']]) {

@@ -220,3 +220,13 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 **Rejected.** Dropping a single tile from the page: it would hide a number an editor typed. Four tiles to a row at Content width (630px): each would be about 140px wide, too narrow for a value such as "$2.7 million". A button that opens a new tab: the block's source link does not.
 
 **Companion.** https://github.com/UAMS-Web/uamswp-infographic/issues/47
+
+## 2026-12-16 The accessibility checks run on every pull request (#45)
+
+**Decision.** `ci.yml` gains two plain jobs that `CI` needs: `a11y-pages` runs `npm run test:a11y`, and `a11y-editor` runs `npm run a11y:editor` on a WordPress Playground site that `npm run a11y:site` starts. `tests/a11y/blueprint.json` pins that site to WordPress 7.0.8 on PHP 8.4, what most sites run, and it runs with one worker. This supersedes the part of the 2026-12-11 entry (#7) that left both checks as manual runs.
+
+**Why.** The plugin exists to be accessible, and nothing failed when a change broke that. The 2026-12-11 entry declined a job because it needed the UAMS 2020 theme stylesheet; `test:a11y` renders with the block's own stylesheet, so it does not. The editor check joins it because it covers what the page check cannot: labels, focus, spoken messages and the save lock.
+
+**Rejected.** Leaving `a11y:editor` manual. Pinning the version with the `--wp` flag: with a blueprint that names no version, Playground 3.1.64 prints the flag's version and serves the newest. Its default of six workers: the site answers before all of them are ready, and the editor check failed on 6 of 8 new sites, against 0 of 8 with one worker.
+
+**Companion.** https://github.com/UAMS-Web/uamswp-infographic/issues/45

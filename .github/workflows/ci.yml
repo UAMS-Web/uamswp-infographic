@@ -6,10 +6,9 @@ name: CI
 #
 # The organization variable `RUN_REMOTE_CI` is the switch (UAMS-Web/uams-claude-skills#1016).
 # A public repository does not receive it, so every job runs on every pull request. A private
-# repository does: unless the value is `true`, `checks`, `legs`, `integration` and `spell` are
-# skipped before a runner is dispatched, and `CI` reports success after printing that no chain
-# ran. That success is not a gate, so a private repository must not require `CI` in a ruleset
-# while the variable is off. The test is `repository.private` or the value `true`, because an
+# repository does: unless the value is `true`, every other job is skipped before a runner is
+# dispatched, and `CI` reports success after printing that no chain ran. That success is not a
+# gate, so a private repository must not require `CI` in a ruleset while the variable is off. The test is `repository.private` or the value `true`, because an
 # absent variable reads as empty both in a public repository, which must run the chain, and
 # in a private one it was never shared with, which must not.
 #
@@ -25,6 +24,8 @@ name: CI
 #
 # `spell` runs cspell with the repository's `cspell.json` and `project-words.txt` (`npm run spell`).
 #
+# `a11y-pages` and `a11y-editor` run the accessibility checks in `tests/a11y`.
+#
 # `legs` calls the shared `runner-legs.yml`, which checks that the call's run put every job on the
 # runners its classification names. `integration` stays here as a plain job beside the call, because its MySQL service and
 # WordPress download are not in the chain (UAMS-Web/uams-claude-skills#607).
@@ -32,7 +33,7 @@ name: CI
 # The last job, `CI`, is the one check a ruleset requires from this workflow (with the two
 # pull-request-body checks, `Attribution footer` and `Closing keywords`; not in a private
 # repository while the switch is off). It `needs:` the
-# call, `legs`, `integration` and `spell`, runs `if: always()`, and fails unless every needed job reports
+# call and every plain job, runs `if: always()`, and fails unless every needed job reports
 # `success`: a `skipped` or `cancelled` job fails it (the switch above is the one exception). The call ends in a `Chain result` job
 # that needs every job in the chain, so `checks` is `success` only when each of them
 # succeeded. Adding a plain job here means adding it to the `needs:` list of `CI`; the
@@ -156,10 +157,63 @@ jobs:
       - run: npm ci
       - run: npm run spell
 
+  # axe-core, reflow and tile rows on the sample blocks (`npm run test:a11y`). It needs no
+  # WordPress and no Composer setup. Chrome comes with the runner image.
+  a11y-pages:
+    name: Accessibility (pages)
+    if: ${{ !github.event.repository.private || vars.RUN_REMOTE_CI == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: none
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:a11y
+
+  # The block editor driven with the keyboard alone (`npm run a11y:editor`), on a WordPress
+  # Playground site that lasts as long as the job. `tests/a11y/blueprint.json` pins the site's
+  # WordPress version, so a new release does not fail a pull request that did not cause it.
+  a11y-editor:
+    name: Accessibility (editor)
+    if: ${{ !github.event.repository.private || vars.RUN_REMOTE_CI == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start the site
+        run: |
+          npm run a11y:site > site.log 2>&1 &
+          for _ in $(seq 1 60); do
+            # The site answers requests before it is ready, so wait for the line and not for a page.
+            if grep -q 'Ready!' site.log; then exit 0; fi
+            sleep 3
+          done
+          echo "::error::The site did not start in three minutes"
+          cat site.log
+          exit 1
+      - run: npm run a11y:editor
+        env:
+          IG_URL: http://127.0.0.1:8793
+          IG_USER: admin
+          IG_PASS: password
+
   # The one check a ruleset requires from this workflow.
   ci:
     name: CI
-    needs: [checks, legs, integration, spell]
+    needs: [checks, legs, integration, spell, a11y-pages, a11y-editor]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

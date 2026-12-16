@@ -62,11 +62,14 @@ npm run a11y:check                                         # ...and check those 
 
 Each render removes the pages left in `build/a11y` by the one before. `a11y:check` exits `0` only when every page has no violation and no horizontal scroll at 1280 and 320 pixels, and the planted low-contrast fixture is reported on every background.
 
-The keyboard-only editor pass needs a disposable WordPress site with the plugin active, and an account on it:
+The keyboard-only editor pass needs a disposable WordPress site with the plugin active, and an account on it. `a11y:site` starts one in WordPress Playground and keeps it until Ctrl+C. Wait for its `Ready!` line, then run the pass in a second terminal:
 
 ```bash
-IG_URL=http://localhost:8765 IG_USER=<user> IG_PASS=<password> npm run a11y:editor
+npm run a11y:site
+IG_URL=http://127.0.0.1:8793 IG_USER=admin IG_PASS=password npm run a11y:editor
 ```
+
+Both checks run on every pull request.
 
 ### The integration suite
 
