@@ -14,7 +14,6 @@ declare(strict_types=1);
 
 defined('ABSPATH') || exit;
 
-$uamswp_infographic_source = $view['source'];
 $uamswp_infographic_more = $view['more'];
 $uamswp_infographic_heading_class = 'uamswp-ig__heading module-title'.($view['hide_heading'] ? ' uamswp-ig__visually-hidden' : '');
 ?>
@@ -44,6 +43,12 @@ $uamswp_infographic_heading_class = 'uamswp-ig__heading module-title'.($view['hi
 						<?php if ($uamswp_infographic_tile['detail'] !== '') { ?>
 							<p class="uamswp-ig__detail"><?php echo wp_kses($uamswp_infographic_tile['detail'], $view['allowed_html']); ?></p>
 						<?php } ?>
+						<?php if ($uamswp_infographic_tile['source'] !== null) { ?>
+							<p class="uamswp-ig__item-source">
+								<?php $uamswp_infographic_source = $uamswp_infographic_tile['source']; ?>
+								<?php require __DIR__.'/source-line.php'; ?>
+							</p>
+						<?php } ?>
 					</li>
 				<?php } ?>
 			</ul>
@@ -64,28 +69,18 @@ $uamswp_infographic_heading_class = 'uamswp-ig__heading module-title'.($view['hi
 						<?php } ?>
 					</tbody>
 				</table>
+				<?php if ($uamswp_infographic_chart['source'] !== null) { ?>
+					<p class="uamswp-ig__item-source">
+						<?php $uamswp_infographic_source = $uamswp_infographic_chart['source']; ?>
+						<?php require __DIR__.'/source-line.php'; ?>
+					</p>
+				<?php } ?>
 			</figure>
 		<?php } ?>
-		<?php if ($uamswp_infographic_source['text'] !== '' || $uamswp_infographic_source['date'] !== '') { ?>
+		<?php if ($view['source'] !== null) { ?>
 			<p class="uamswp-ig__source">
-				<?php
-                if ($uamswp_infographic_source['text'] !== '') {
-                    $uamswp_infographic_name = $uamswp_infographic_source['url'] !== ''
-                        ? '<a href="'.esc_url($uamswp_infographic_source['url']).'">'.esc_html($uamswp_infographic_source['text']).'</a>'
-                        : esc_html($uamswp_infographic_source['text']);
-
-                    if ($uamswp_infographic_source['date'] !== '') {
-                        /* translators: 1: the source's name, 2: the date the numbers were true, such as "Dec. 11, 2026". */
-                        printf(esc_html__('Source: %1$s, as of %2$s.', 'uamswp-infographic'), $uamswp_infographic_name, esc_html($uamswp_infographic_source['date'])); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the name is built from escaped parts above.
-                    } else {
-                        /* translators: %s: the source's name. */
-                        printf(esc_html__('Source: %s.', 'uamswp-infographic'), $uamswp_infographic_name); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the name is built from escaped parts above.
-                    }
-                } else {
-                    /* translators: %s: the date the numbers were true, such as "Dec. 11, 2026". */
-                    printf(esc_html__('As of %s.', 'uamswp-infographic'), esc_html($uamswp_infographic_source['date']));
-                }
-		    ?>
+				<?php $uamswp_infographic_source = $view['source']; ?>
+				<?php require __DIR__.'/source-line.php'; ?>
 			</p>
 		<?php } ?>
 		<?php if ($uamswp_infographic_more !== null) { ?>

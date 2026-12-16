@@ -98,7 +98,7 @@ it('escapes hostile input everywhere, leaving the planted strings as text only',
         ->and($markup)->not->toContain('javascript:')
         ->and($html->count('//script | //img | //*[@onerror] | //*[@onclick] | //*[@onmouseover]'))->toBe(0)
         // Tags are stripped from plain-text fields; the attribute-breaking `">` survives, as text.
-        ->and($html->count('//body//text()[contains(., \'">alert(1)\')]'))->toBe(12);
+        ->and($html->count('//body//text()[contains(., \'">alert(1)\')]'))->toBe(14);
 
     // Every element is one the template writes: no attribute was broken open into a new tag.
     $tags = array_values(array_unique(array_map(static fn (DOMElement $el): string => $el->tagName, $html->elements('//body//*'))));
@@ -170,6 +170,46 @@ it('writes the source line from whichever parts are present', function (array $a
     'name only' => [['sourceText' => 'UAMS'], 'Source: UAMS.'],
     'date only' => [['asOf' => '2026-12-11'], 'As of Dec. 11, 2026.'],
     'neither' => [[], null],
+]);
+
+it('prints an item\'s own source under it, and the block\'s line for the rest', function (): void {
+    $html = parse_html(render_attributes(load_fixture('item-sources')));
+
+    expect(array_map(static fn (DOMElement $li): ?string => parse_html((string) $li->ownerDocument?->saveHTML($li))->text('//p[@class="uamswp-ig__item-source"]'), $html->elements('//li')))->toBe([
+        null,
+        'Source: UAMS Office of Research and Innovation, Division of Sponsored Programs Administration, as of June 2026.',
+        'Source: UAMS Office of the Registrar, as of Sept. 3, 2026.',
+        'Source: Arkansas State Board of Nursing, as of Dec. 31, 2025.',
+    ])
+        ->and($html->count('//figure[1]/p'))->toBe(0)
+        ->and($html->text('//figure[2]/table/following-sibling::p[@class="uamswp-ig__item-source"]'))->toBe('Source: UAMS Office of Research, as of June 2026.')
+        ->and($html->attributes('//li//a | //figure//a', 'href'))->toBe(['https://research.uams.edu/', 'https://www.uams.edu/registrar/', 'https://research.uams.edu/'])
+        ->and($html->text('//p[@class="uamswp-ig__source"]'))->toBe('Unless noted, source: UAMS Office of the Registrar, as of Dec. 11, 2026.');
+});
+
+it('prints no line for the block when every item has its own', function (array $block): void {
+    $html = parse_html(render_attributes(Json::object($block + load_fixture('own-sources'))));
+
+    expect($html->count('//p[@class="uamswp-ig__item-source"]'))->toBe(3)
+        ->and($html->count('//p[@class="uamswp-ig__source"]'))->toBe(0);
+})->with([
+    'block fields empty' => [[]],
+    'block fields filled in' => [['sourceText' => 'UAMS', 'asOf' => '2026-12-11']],
+]);
+
+it('writes one item\'s line and the block\'s from whichever parts are present', function (array $item, array $block, ?string $own, ?string $shared): void {
+    $tiles = [['value' => '1', 'label' => 'a'] + $item, ['value' => '2', 'label' => 'b']];
+    $html = parse_html(render_attributes(Json::object($block + ['tiles' => $tiles])));
+
+    expect($html->text('//p[@class="uamswp-ig__item-source"]'))->toBe($own)
+        ->and($html->text('//p[@class="uamswp-ig__source"]'))->toBe($shared);
+})->with([
+    'its own source never takes the block\'s date' => [['sourceText' => 'X'], ['sourceText' => 'UAMS', 'asOf' => '2026-12'], 'Source: X.', 'Unless noted, source: UAMS, as of December 2026.'],
+    'a bad date never becomes the block\'s date' => [['asOf' => 'soon'], ['sourceText' => 'UAMS', 'asOf' => '2026-12'], 'Source: UAMS.', 'Unless noted, source: UAMS, as of December 2026.'],
+    'the block has a name only' => [['asOf' => '2026-06'], ['sourceText' => 'UAMS'], 'Source: UAMS, as of June 2026.', 'Unless noted, source: UAMS.'],
+    'the block has a date only' => [['asOf' => '2026-06'], ['asOf' => '2026-12'], 'As of June 2026.', 'Unless noted, as of December 2026.'],
+    'the block has neither' => [['asOf' => '2026-06'], [], 'As of June 2026.', null],
+    'nothing to print for the item' => [['asOf' => 'soon'], ['asOf' => '2026-12'], null, 'Unless noted, as of December 2026.'],
 ]);
 
 it('hides the heading visually but keeps it labeling the section', function (): void {

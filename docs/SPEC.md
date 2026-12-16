@@ -68,6 +68,7 @@ UAMSWP Infographic is a WordPress plugin with one native block, **Infographic** 
   - `sourceText` (for example, "UAMS Office of the Registrar");
   - an optional `sourceUrl`;
   - an `asOf` date with day or month precision, rendered AP style: "Sept. 3, 2026", "May 1, 2026", "December 2026".
+- **A tile's or chart's own source and date, optional** (#54), printed under it. An item with only a date takes the block's source; an item with a source needs its own date. The block's line starts with "Unless noted, source:" when some items have their own, and is not printed when all do. The block's source and date are required only while an item uses them.
 - **Optional link under the numbers**, after the source line: a button, with an optional line of text above it and optional extra words for screen readers. It matches the link under the theme's Stacked block.
 - **Missing source or date, or a single tile:** the editor shows a notice inside the block and locks saving (see open question 2).
 - **Background:** White, Gray or Auto, as the theme's `bg-white`, `bg-gray` and `bg-auto` classes. These match Filtered List and the theme blocks.
@@ -108,10 +109,10 @@ Started from `UAMS-Web/wordpress-plugin-template`, with Filtered List (`UAMS-Web
 uamswp-infographic.php          Plugin header and PHP floor guard; boots Plugin
 includes/
   Plugin.php                    Registers the block from block.json with a render callback; editor settings
-  Model/Tile.php                Readonly value object: value, label, detail
-  Model/Chart.php               Readonly: title, unit, sort, rows
+  Model/Tile.php                Readonly value object: value, label, detail, own source (?Source)
+  Model/Chart.php               Readonly: title, unit, sort, rows, own source (?Source)
   Model/Row.php                 Readonly: label, value (float), display (?string)
-  Model/Source.php              Readonly: text, url, asOf, precision
+  Model/Source.php              Readonly: text, url, asOf; read over the block's for an item's own
   Model/Infographic.php         Readonly: heading, level, hideHeading, intro, tiles, charts, source, background, width
   Sanitizer.php                 attributes array -> Infographic plus a list of warnings; pure, no WordPress calls
   NumberFormat.php              format(float, unit): string; pure
@@ -120,6 +121,7 @@ includes/
   Module.php                    Background and width choices, copied from Filtered List with its fallback rules
   Renderer.php                  Infographic -> HTML through templates/infographic.php
 templates/infographic.php       The markup, all output escaped
+templates/source-line.php       One source line, for the block, a tile or a chart
 blocks/infographic/
   block.json                    apiVersion 3, attributes below, supports anchor and className
   index.js                      Editor, wp globals and createElement, no JSX, no build step
@@ -144,8 +146,8 @@ docs/wiki/                      User-facing pages
 | `headingLevel` | integer | `2` |
 | `hideHeading` | boolean | `false` |
 | `intro` | string | `""` |
-| `tiles` | array of `{value, label, detail}` | `[]` |
-| `charts` | array of `{title, unit, sort, labelHeading, valueHeading, rows: [{label, value, display}]}`; `labelHeading` and `valueHeading` default to "Item" and "Value" | `[]` |
+| `tiles` | array of `{value, label, detail, sourceText, sourceUrl, asOf}`; the last three are optional | `[]` |
+| `charts` | array of `{title, unit, sort, labelHeading, valueHeading, rows: [{label, value, display}]}`; `labelHeading` and `valueHeading` default to "Item" and "Value"; also `sourceText`, `sourceUrl` and `asOf`, as for a tile | `[]` |
 | `sourceText` | string | `""` |
 | `sourceUrl` | string | `""` |
 | `asOf` | string, `YYYY-MM-DD` or `YYYY-MM` | `""` |
@@ -166,6 +168,7 @@ docs/wiki/                      User-facing pages
 - `headingLevel` outside 2 to 5 becomes 2.
 - `sourceUrl` goes through `esc_url_raw` at render, and a non-http(s) URL is dropped.
 - An `asOf` that does not parse is dropped with a warning.
+- An item's own source and date follow the same rules, and their warnings name the item. A date of its own that does not parse leaves the item with no date, never the block's.
 - A single tile is kept, with a warning; the editor holds the save until there are two, or none.
 - The link under the numbers needs both `moreButtonText` and an http(s) `moreButtonUrl`; otherwise it is dropped with a warning.
 
@@ -180,7 +183,8 @@ docs/wiki/                      User-facing pages
     <p class="uamswp-ig__intro module-description">...</p>
     <ul class="uamswp-ig__tiles uamswp-ig__tiles--4">
       <li class="uamswp-ig__tile"><p><span class="uamswp-ig__value">62</span> <span class="uamswp-ig__label">programs</span></p>
-        <p class="uamswp-ig__detail">across six colleges</p></li>
+        <p class="uamswp-ig__detail">across six colleges</p>
+        <p class="uamswp-ig__item-source">Source: Office of Research, as of June 2026.</p></li> <!-- only with its own -->
     </ul>
     <figure class="uamswp-ig__chart">
       <figcaption id="ig-ab12-c1">Programs by college</figcaption>
@@ -272,6 +276,8 @@ The phase passes when every must-pass case in section 7 marked **[gate]** passes
 - `empty.json`: no tiles, no charts;
 - `long-text.json`: 80-character labels and a 200-character intro;
 - `hostile.json`: script tags and attribute-breaking quotes in every text field;
+- `item-sources.json`: some tiles and charts with their own source or date, one with a long name;
+- `own-sources.json`: every tile and chart with its own, and the block's fields empty;
 - `low-contrast.json`: a planted failure, used only to show the accessibility check fails.
 
 **Must-pass cases:**
@@ -301,7 +307,7 @@ The phase passes when every must-pass case in section 7 marked **[gate]** passes
 10. **[gate]** At 320px every fixture's document width equals the viewport width: no horizontal scroll.
 11. A `descending` chart renders its rows largest first. An `entered` chart keeps the editor's order.
 12. `empty.json` renders the heading and source only, and the editor shows "Add a tile or a chart."
-13. The editor locks saving while any Infographic block on the post lacks `sourceText` or `asOf`, names the block in the notice, and unlocks as soon as both are set.
+13. The editor locks saving while a number in any Infographic block on the post lacks a source or a date, its own or the block's, names the block in the notice, and unlocks as soon as nothing is missing.
 14. The keyboard-only editor pass in Phase 2 completes with no mouse use, and focus is never lost after a remove.
 15. Under the UAMS 2020 theme stylesheet, the block between two theme Section blocks gets the alternating background with Auto.
 16. The download archive holds only the plugin's runtime files: the check exits 0 and lists no `docs/`, `tests/` or agent folders.

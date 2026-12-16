@@ -12,6 +12,7 @@ use UAMSWeb\Infographic\Model\Chart;
 use UAMSWeb\Infographic\Model\Infographic;
 use UAMSWeb\Infographic\Model\More;
 use UAMSWeb\Infographic\Model\Row;
+use UAMSWeb\Infographic\Model\Source;
 use UAMSWeb\Infographic\Model\Tile;
 use UAMSWeb\Infographic\Model\Warning;
 use UAMSWeb\Infographic\Sanitizer;
@@ -216,6 +217,66 @@ it('keeps an http or https source link and drops any other', function (string $u
     ['http://', ''],
     ['see https://www.uams.edu/', ''],
 ]);
+
+it('keeps a tile\'s or chart\'s own source, and null when it has none', function (): void {
+    $infographic = Sanitizer::sanitize(load_fixture('item-sources'))['infographic'];
+    $research = new Source('UAMS Office of Research', 'https://research.uams.edu/', '2026-06');
+
+    expect($infographic->tiles[0]->source)->toBeNull()
+        ->and($infographic->tiles[2]->source)->toEqual(new Source('', '', '2026-09-03'))
+        ->and($infographic->charts[0]->source)->toBeNull()
+        ->and($infographic->charts[1]->source)->toEqual($research)
+        ->and($infographic->item_sources())->toHaveCount(6)
+        ->and($infographic->item_sources()[5])->toEqual($research);
+});
+
+it('checks an item\'s own source and names the item in each warning', function (array $fields, ?array $expected, array $codes): void {
+    $tiles = [['value' => '1', 'label' => 'Named'] + $fields, ['value' => '2', 'label' => 'b']];
+    $result = Sanitizer::sanitize(['heading' => 'H', 'sourceText' => 'S', 'asOf' => '2026-12', 'tiles' => $tiles]);
+
+    $source = $result['infographic']->tiles[0]->source;
+
+    expect($source instanceof Source ? [$source->text, $source->url, $source->as_of] : null)->toBe($expected)
+        ->and(warning_codes($result))->toBe($codes);
+
+    foreach ($result['warnings'] as $warning) {
+        expect($warning->args)->toBe(['Named']);
+    }
+})->with([
+    // Plain values, not Source objects or Warning constants: a data set is built when the file loads, before a class can be mutated.
+    'nothing' => [['sourceText' => ' ', 'sourceUrl' => '', 'asOf' => ''], null, []],
+    'wrong types' => [['sourceText' => ['x'], 'sourceUrl' => null, 'asOf' => true], null, []],
+    'all three' => [['sourceText' => ' <b>X</b> ', 'sourceUrl' => 'https://x.example/', 'asOf' => '2026-06-01'], ['X', 'https://x.example/', '2026-06-01'], []],
+    'a date only' => [['asOf' => '2026-06'], ['', '', '2026-06'], []],
+    'a source with no date' => [['sourceText' => 'X'], ['X', '', ''], ['item_date_missing']],
+    'a source with a bad date' => [['sourceText' => 'X', 'asOf' => 'soon'], ['X', '', ''], ['item_date_invalid']],
+    'a bad date only' => [['asOf' => 'soon'], ['', '', ''], ['item_date_invalid']],
+    'a link with no source' => [['sourceUrl' => 'https://x.example/'], null, ['item_link_alone']],
+    'a link with no source and a date' => [['sourceUrl' => 'https://x.example/', 'asOf' => '2026-06'], ['', '', '2026-06'], ['item_link_alone']],
+    'a bad link' => [['sourceText' => 'X', 'sourceUrl' => 'javascript:alert(1)', 'asOf' => '2026-06'], ['X', '', '2026-06'], ['item_url_invalid']],
+]);
+
+it('asks for the block\'s own source and date only while an item uses them', function (array $tiles, array $expected): void {
+    $tiles = array_map(static fn (int $i): array => ['value' => '1', 'label' => 'T'.$i] + Json::object($tiles[$i]), array_keys($tiles));
+
+    expect(warning_codes(Sanitizer::sanitize(['heading' => 'H', 'tiles' => $tiles])))->toBe($expected);
+})->with([
+    'every item has both' => [[['sourceText' => 'X', 'asOf' => '2026-06'], ['sourceText' => 'Y', 'asOf' => '2026-07']], []],
+    'every item has a date, one has no source' => [[['asOf' => '2026-07'], ['sourceText' => 'X', 'asOf' => '2026-06']], ['source_missing']],
+    'one item has neither, first' => [[[], ['sourceText' => 'X', 'asOf' => '2026-06']], ['source_missing', 'date_missing']],
+    'one item has neither, last' => [[['sourceText' => 'X', 'asOf' => '2026-06'], []], ['source_missing', 'date_missing']],
+]);
+
+it('counts a chart among the items that use the block\'s source', function (): void {
+    $chart = ['title' => 'T', 'rows' => [['label' => 'a', 'value' => 1], ['label' => 'b', 'value' => 2]]];
+
+    expect(warning_codes(Sanitizer::sanitize(['heading' => 'H', 'charts' => [$chart]])))->toBe(['source_missing', 'date_missing'])
+        ->and(warning_codes(Sanitizer::sanitize(['heading' => 'H', 'charts' => [['sourceText' => 'X', 'asOf' => '2026-06'] + $chart]])))->toBe([]);
+});
+
+it('reports a block date that is not real even when no item uses it', function (): void {
+    expect(warning_codes(Sanitizer::sanitize(['asOf' => 'soon'] + load_fixture('own-sources'))))->toBe(['date_invalid']);
+});
 
 it('ignores attributes of the wrong type', function (): void {
     $result = Sanitizer::sanitize([

@@ -42,6 +42,14 @@ final readonly class Warning
 
     public const DATE_MISSING = 'date_missing';
 
+    public const ITEM_LINK_ALONE = 'item_link_alone';
+
+    public const ITEM_URL_INVALID = 'item_url_invalid';
+
+    public const ITEM_DATE_MISSING = 'item_date_missing';
+
+    public const ITEM_DATE_INVALID = 'item_date_invalid';
+
     public const MORE_INCOMPLETE = 'more_incomplete';
 
     public const MORE_URL_INVALID = 'more_url_invalid';

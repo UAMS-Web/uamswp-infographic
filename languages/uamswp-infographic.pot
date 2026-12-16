@@ -15,11 +15,11 @@ msgstr ""
 msgid "Gray"
 msgstr ""
 
-#: includes/Module.php:68 blocks/infographic/index.js:34
+#: includes/Module.php:68 blocks/infographic/index.js:35
 msgid "Auto"
 msgstr ""
 
-#: includes/Module.php:92 blocks/infographic/index.js:35
+#: includes/Module.php:92 blocks/infographic/index.js:36
 msgid "Wide (1020px)"
 msgstr ""
 
@@ -27,492 +27,572 @@ msgstr ""
 msgid "Content (630px)"
 msgstr ""
 
-#: includes/Renderer.php:150
+#: includes/Renderer.php:172
 msgid "Item"
 msgstr ""
 
-#: includes/Renderer.php:151 blocks/infographic/index.js:355 blocks/infographic/index.js:464
+#: includes/Renderer.php:173 blocks/infographic/index.js:553 blocks/infographic/index.js:671
 msgid "Value"
 msgstr ""
 
 #. translators: 1: tile label, 2: the most tiles a block shows.
-#: includes/Renderer.php:175
+#: includes/Renderer.php:198
 #, php-format
 msgid "The tile \"%1$s\" is not shown: a block shows at most %2$d tiles."
 msgstr ""
 
 #. translators: %d: the fewest tiles a block should have.
-#: includes/Renderer.php:177
+#: includes/Renderer.php:200
 #, php-format
 msgid "Add another tile: a block needs at least %d tiles, or none."
 msgstr ""
 
 #. translators: 1: chart title, 2: the most charts a block shows.
-#: includes/Renderer.php:179
+#: includes/Renderer.php:202
 #, php-format
 msgid "The chart \"%1$s\" is not shown: a block shows at most %2$d charts."
 msgstr ""
 
 #. translators: 1: chart title, 2: row label, 3: the most rows a chart shows.
-#: includes/Renderer.php:181
+#: includes/Renderer.php:204
 #, php-format
 msgid "In \"%1$s\", the row \"%2$s\" is not shown: a chart shows at most %3$d rows."
 msgstr ""
 
 #. translators: %d: the tile's position.
-#: includes/Renderer.php:183
+#: includes/Renderer.php:206
 #, php-format
 msgid "Tile %d is not shown because it has no label."
 msgstr ""
 
 #. translators: %d: the tile's position.
-#: includes/Renderer.php:185
+#: includes/Renderer.php:208
 #, php-format
 msgid "Tile %d is not shown because it has no value."
 msgstr ""
 
 #. translators: %d: the chart's position.
-#: includes/Renderer.php:187
+#: includes/Renderer.php:210
 #, php-format
 msgid "Chart %d is not shown because it has no title."
 msgstr ""
 
 #. translators: 1: chart title, 2: the row's position.
-#: includes/Renderer.php:189
+#: includes/Renderer.php:212
 #, php-format
 msgid "In \"%1$s\", row %2$d is not shown because it has no label."
 msgstr ""
 
 #. translators: 1: chart title, 2: row label.
-#: includes/Renderer.php:191
+#: includes/Renderer.php:214
 #, php-format
 msgid "In \"%1$s\", the row \"%2$s\" is not shown: its value must be a number of 0 or more."
 msgstr ""
 
 #. translators: 1: chart title, 2: the fewest rows a chart needs.
-#: includes/Renderer.php:193
+#: includes/Renderer.php:216
 #, php-format
 msgid "The chart \"%1$s\" is not shown: a chart needs at least %2$d rows with a label and a value."
 msgstr ""
 
-#: includes/Renderer.php:194
+#: includes/Renderer.php:217
 msgid "The source link is not shown: it must start with http:// or https://."
 msgstr ""
 
-#: includes/Renderer.php:195
+#: includes/Renderer.php:218
 msgid "The \"as of\" date is not shown: use a real date or month."
 msgstr ""
 
-#: includes/Renderer.php:196
+#: includes/Renderer.php:219
 msgid "Add the source of these numbers."
 msgstr ""
 
-#: includes/Renderer.php:197
+#: includes/Renderer.php:220
 msgid "Add the date these numbers were true."
 msgstr ""
 
-#: includes/Renderer.php:198
+#. translators: %s: the tile's label or the chart's title.
+#: includes/Renderer.php:222
+#, php-format
+msgid "The source link for \"%s\" is not shown: it needs the name of its source."
+msgstr ""
+
+#. translators: %s: the tile's label or the chart's title.
+#: includes/Renderer.php:224
+#, php-format
+msgid "The source link for \"%s\" is not shown: it must start with http:// or https://."
+msgstr ""
+
+#. translators: %s: the tile's label or the chart's title.
+#: includes/Renderer.php:226
+#, php-format
+msgid "\"%s\" has its own source, so add the date its numbers were true."
+msgstr ""
+
+#. translators: %s: the tile's label or the chart's title.
+#: includes/Renderer.php:228
+#, php-format
+msgid "The \"as of\" date for \"%s\" is not shown: use a real date or month."
+msgstr ""
+
+#: includes/Renderer.php:229
 msgid "The link under the numbers is not shown: it needs both button text and a link."
 msgstr ""
 
-#: includes/Renderer.php:199
+#: includes/Renderer.php:230
 msgid "The link under the numbers is not shown: it must start with http:// or https://."
 msgstr ""
 
-#: includes/Renderer.php:200
+#: includes/Renderer.php:231
 msgid "Add a heading. Screen reader users find the block by it."
 msgstr ""
 
-#: includes/Renderer.php:201 blocks/infographic/index.js:949
+#: includes/Renderer.php:232 blocks/infographic/index.js:1155
 msgid "Add a tile or a chart."
 msgstr ""
 
-#: templates/infographic.php:25
+#: templates/infographic.php:24
 msgid "Check this block:"
 msgstr ""
 
+#. translators: %s: the date the numbers were true, such as "Dec. 11, 2026". Some tiles or charts show their own.
+#: templates/source-line.php:19
+#, php-format
+msgid "Unless noted, as of %s."
+msgstr ""
+
+#. translators: %s: the date the numbers were true, such as "Dec. 11, 2026".
+#: templates/source-line.php:22
+#, php-format
+msgid "As of %s."
+msgstr ""
+
+#. translators: 1: the source's name, 2: the date the numbers were true, such as "Dec. 11, 2026". Some tiles or charts show their own.
+#: templates/source-line.php:35
+#, php-format
+msgid "Unless noted, source: %1$s, as of %2$s."
+msgstr ""
+
+#. translators: %s: the source's name. Some tiles or charts show their own.
+#: templates/source-line.php:38
+#, php-format
+msgid "Unless noted, source: %s."
+msgstr ""
+
 #. translators: 1: the source's name, 2: the date the numbers were true, such as "Dec. 11, 2026".
-#: templates/infographic.php:79
+#: templates/source-line.php:41
 #, php-format
 msgid "Source: %1$s, as of %2$s."
 msgstr ""
 
 #. translators: %s: the source's name.
-#: templates/infographic.php:82
+#: templates/source-line.php:44
 #, php-format
 msgid "Source: %s."
-msgstr ""
-
-#. translators: %s: the date the numbers were true, such as "Dec. 11, 2026".
-#: templates/infographic.php:86
-#, php-format
-msgid "As of %s."
 msgstr ""
 
 #: uamswp-infographic.php:54
 msgid "UAMSWP Infographic requires PHP 8.2 or newer and has not loaded."
 msgstr ""
 
-#: blocks/infographic/index.js:38
+#: blocks/infographic/index.js:39
 msgid "Number"
 msgstr ""
 
-#: blocks/infographic/index.js:39
+#: blocks/infographic/index.js:40
 msgid "Percent (bars scale to 100)"
 msgstr ""
 
-#: blocks/infographic/index.js:40
+#: blocks/infographic/index.js:41
 msgid "Dollars"
 msgstr ""
 
-#: blocks/infographic/index.js:44
+#: blocks/infographic/index.js:45
 msgid "As entered"
 msgstr ""
 
-#: blocks/infographic/index.js:45
+#: blocks/infographic/index.js:46
 msgid "Largest first"
 msgstr ""
 
 #. translators: %s: the block's heading.
-#: blocks/infographic/index.js:113
-#, php-format
+#: blocks/infographic/index.js:171
+#, js-format
 msgid "The Infographic block \"%s\""
 msgstr ""
 
-#: blocks/infographic/index.js:113
+#: blocks/infographic/index.js:171
 msgid "An Infographic block with no heading"
 msgstr ""
 
+#. translators: 1: the block's name, 2: the names of tiles and charts, each in quotation marks.
+#: blocks/infographic/index.js:187
+#, js-format
+msgid "%1$s needs a valid \"as of\" date for %2$s before this page can be saved. Set it under \"Different source or date\"."
+msgstr ""
+
+#. translators: 1: a sentence saying what the block needs, 2: the names of tiles and charts, each in quotation marks.
+#: blocks/infographic/index.js:190
+#, js-format
+msgid "%1$s It also needs a valid \"as of\" date for %2$s, under \"Different source or date\"."
+msgstr ""
+
 #. translators: %s: the block's name.
-#: blocks/infographic/index.js:123
-#, php-format
+#: blocks/infographic/index.js:200
+#, js-format
 msgid "%s needs a second tile, a source and an \"as of\" date before this page can be saved."
 msgstr ""
 
 #. translators: %s: the block's name.
-#: blocks/infographic/index.js:127
-#, php-format
+#: blocks/infographic/index.js:204
+#, js-format
 msgid "%s needs a second tile and a source before this page can be saved."
 msgstr ""
 
 #. translators: %s: the block's name.
-#: blocks/infographic/index.js:131
-#, php-format
+#: blocks/infographic/index.js:208
+#, js-format
 msgid "%s needs a second tile and a valid \"as of\" date before this page can be saved."
 msgstr ""
 
 #. translators: %s: the block's name.
-#: blocks/infographic/index.js:134
-#, php-format
+#: blocks/infographic/index.js:211
+#, js-format
 msgid "%s needs a second tile before this page can be saved. Add one, or remove the only tile."
 msgstr ""
 
 #. translators: %s: the block's name.
-#: blocks/infographic/index.js:138
-#, php-format
+#: blocks/infographic/index.js:215
+#, js-format
 msgid "%s needs a source and an \"as of\" date before this page can be saved."
 msgstr ""
 
 #. translators: %s: the block's name.
-#: blocks/infographic/index.js:142
-#, php-format
+#: blocks/infographic/index.js:219
+#, js-format
 msgid "%s needs a source before this page can be saved."
 msgstr ""
 
 #. translators: %s: the block's name.
-#: blocks/infographic/index.js:145
-#, php-format
+#: blocks/infographic/index.js:222
+#, js-format
 msgid "%s needs a valid \"as of\" date before this page can be saved."
 msgstr ""
 
-#: blocks/infographic/index.js:151 blocks/infographic/index.js:169
+#: blocks/infographic/index.js:228 blocks/infographic/index.js:246
 msgid "This page can be saved now."
 msgstr ""
 
 #. translators: %s: the block's name.
-#: blocks/infographic/index.js:154
-#, php-format
+#: blocks/infographic/index.js:231
+#, js-format
 msgid "%s is ready. Something else on this page still needs attention before it can be saved."
 msgstr ""
 
 #. translators: %s: the item's name.
-#: blocks/infographic/index.js:217
-#, php-format
+#: blocks/infographic/index.js:294
+#, js-format
 msgid "Move up: %s"
 msgstr ""
 
-#: blocks/infographic/index.js:221
+#: blocks/infographic/index.js:298
 msgid "Move up"
 msgstr ""
 
 #. translators: %s: the item's name.
-#: blocks/infographic/index.js:232
-#, php-format
+#: blocks/infographic/index.js:309
+#, js-format
 msgid "Move down: %s"
 msgstr ""
 
-#: blocks/infographic/index.js:236
+#: blocks/infographic/index.js:313
 msgid "Move down"
 msgstr ""
 
 #. translators: %s: the item's name.
-#: blocks/infographic/index.js:246
-#, php-format
+#: blocks/infographic/index.js:323
+#, js-format
 msgid "Remove: %s"
 msgstr ""
 
-#: blocks/infographic/index.js:250
+#: blocks/infographic/index.js:327
 msgid "Remove"
 msgstr ""
 
+#: blocks/infographic/index.js:358
+msgid "Not a real date. Use YYYY-MM-DD (2026-12-11), or YYYY-MM (2026-12) for a whole month."
+msgstr ""
+
+#: blocks/infographic/index.js:363
+msgid "As of"
+msgstr ""
+
+#: blocks/infographic/index.js:398
+msgid "Different source or date (filled in)"
+msgstr ""
+
+#: blocks/infographic/index.js:398
+msgid "Different source or date"
+msgstr ""
+
+#. translators: 1: the button's text, 2: the item's name.
+#: blocks/infographic/index.js:413
+#, js-format
+msgid "%1$s: %2$s"
+msgstr ""
+
+#: blocks/infographic/index.js:428
+msgid "Only for numbers the block's source and date do not cover. To change the date alone, fill in only the date."
+msgstr ""
+
+#: blocks/infographic/index.js:434 blocks/infographic/index.js:967
+msgid "Source"
+msgstr ""
+
+#: blocks/infographic/index.js:435
+msgid "Leave empty to use the block's source."
+msgstr ""
+
+#: blocks/infographic/index.js:446 blocks/infographic/index.js:978
+msgid "Source link (optional)"
+msgstr ""
+
+#: blocks/infographic/index.js:447 blocks/infographic/index.js:979 blocks/infographic/index.js:1024
+msgid "A web address starting with https://."
+msgstr ""
+
+#: blocks/infographic/index.js:457
+msgid "As YYYY-MM-DD (2026-12-11), or YYYY-MM (2026-12) for a whole month. Required when you fill in a source here."
+msgstr ""
+
 #. translators: 1: the item's name, 2: its new position, 3: how many items there are.
-#: blocks/infographic/index.js:280
-#, php-format
+#: blocks/infographic/index.js:471
+#, js-format
 msgid "%1$s moved to position %2$d of %3$d."
 msgstr ""
 
 #. translators: %d: the tile's position.
-#: blocks/infographic/index.js:331
-#, php-format
+#: blocks/infographic/index.js:529
+#, js-format
 msgid "Tile %d"
 msgstr ""
 
-#: blocks/infographic/index.js:337
+#: blocks/infographic/index.js:535
 msgid "Tiles"
 msgstr ""
 
 #. translators: %d: the most tiles a block shows.
-#: blocks/infographic/index.js:342
-#, php-format
+#: blocks/infographic/index.js:540
+#, js-format
 msgid "A big number and what it counts. Up to %d tiles."
 msgstr ""
 
-#: blocks/infographic/index.js:356
+#: blocks/infographic/index.js:554
 msgid "Shown as typed: \"1,652\", \"No. 1\", \"1 in 5\", \"$2.7 million\"."
 msgstr ""
 
-#: blocks/infographic/index.js:367 blocks/infographic/index.js:453
+#: blocks/infographic/index.js:565 blocks/infographic/index.js:660
 msgid "Label"
 msgstr ""
 
-#: blocks/infographic/index.js:368
+#: blocks/infographic/index.js:566
 msgid "What the value counts. It reads after the value: \"62 programs\"."
 msgstr ""
 
-#: blocks/infographic/index.js:379
+#: blocks/infographic/index.js:577
 msgid "Detail (optional)"
 msgstr ""
 
-#: blocks/infographic/index.js:408
+#: blocks/infographic/index.js:615
 msgid "Add a tile"
 msgstr ""
 
 #. translators: %d: the most tiles a block shows.
-#: blocks/infographic/index.js:412
-#, php-format
+#: blocks/infographic/index.js:619
+#, js-format
 msgid "A block shows at most %d tiles."
 msgstr ""
 
 #. translators: 1: the row's position, 2: the chart's name.
-#: blocks/infographic/index.js:435
-#, php-format
+#: blocks/infographic/index.js:642
+#, js-format
 msgid "Row %1$d of %2$s"
 msgstr ""
 
-#: blocks/infographic/index.js:465
+#: blocks/infographic/index.js:672
 msgid "A number of 0 or more. The bar is drawn from it."
 msgstr ""
 
-#: blocks/infographic/index.js:478
+#: blocks/infographic/index.js:685
 msgid "Show instead (optional)"
 msgstr ""
 
-#: blocks/infographic/index.js:479
+#: blocks/infographic/index.js:686
 msgid "Text shown in place of the formatted value, such as \"$2.7 million\"."
 msgstr ""
 
 #. translators: %s: the chart's name.
-#: blocks/infographic/index.js:509
-#, php-format
+#: blocks/infographic/index.js:716
+#, js-format
 msgid "Add a row to %s"
 msgstr ""
 
 #. translators: %d: the most rows a chart shows.
-#: blocks/infographic/index.js:513
-#, php-format
+#: blocks/infographic/index.js:720
+#, js-format
 msgid "A chart shows at most %d rows."
 msgstr ""
 
 #. translators: %d: the chart's position.
-#: blocks/infographic/index.js:536
-#, php-format
+#: blocks/infographic/index.js:750
+#, js-format
 msgid "Chart %d"
 msgstr ""
 
-#: blocks/infographic/index.js:542
+#: blocks/infographic/index.js:756
 msgid "Bar charts"
 msgstr ""
 
 #. translators: 1: the most charts a block shows, 2: the fewest rows a chart needs, 3: the most rows a chart shows.
-#: blocks/infographic/index.js:547
-#, php-format
+#: blocks/infographic/index.js:761
+#, js-format
 msgid "Up to %1$d charts, each with %2$d to %3$d rows. Bars start at zero; each row shows its value as text."
 msgstr ""
 
-#: blocks/infographic/index.js:561
+#: blocks/infographic/index.js:775
 msgid "Title"
 msgstr ""
 
-#: blocks/infographic/index.js:572
+#: blocks/infographic/index.js:786
 msgid "Values are"
 msgstr ""
 
-#: blocks/infographic/index.js:584
+#: blocks/infographic/index.js:798
 msgid "Order"
 msgstr ""
 
-#: blocks/infographic/index.js:596
+#: blocks/infographic/index.js:810
 msgid "Name of the label column, for screen readers"
 msgstr ""
 
-#: blocks/infographic/index.js:597
+#: blocks/infographic/index.js:811
 msgid "Such as \"College\". Leave empty for \"Item\"."
 msgstr ""
 
-#: blocks/infographic/index.js:608
+#: blocks/infographic/index.js:822
 msgid "Name of the value column, for screen readers"
 msgstr ""
 
-#: blocks/infographic/index.js:609
+#: blocks/infographic/index.js:823
 msgid "Such as \"Programs\". Leave empty for \"Value\"."
 msgstr ""
 
-#: blocks/infographic/index.js:647
+#: blocks/infographic/index.js:870
 msgid "Add a chart"
 msgstr ""
 
 #. translators: %d: the most charts a block shows.
-#: blocks/infographic/index.js:651
-#, php-format
+#: blocks/infographic/index.js:874
+#, js-format
 msgid "A block shows at most %d charts."
 msgstr ""
 
-#: blocks/infographic/index.js:678
-msgid "Not a real date. Use YYYY-MM-DD (2026-12-11), or YYYY-MM (2026-12) for a whole month."
-msgstr ""
-
-#: blocks/infographic/index.js:685
+#: blocks/infographic/index.js:906
 msgid "Heading and intro"
 msgstr ""
 
-#: blocks/infographic/index.js:689
+#: blocks/infographic/index.js:910
 msgid "Heading"
 msgstr ""
 
-#: blocks/infographic/index.js:699
+#: blocks/infographic/index.js:920
 msgid "Heading level"
 msgstr ""
 
-#: blocks/infographic/index.js:700
+#: blocks/infographic/index.js:921
 msgid "Match the page outline: H2 under the page title, H3 inside an H2 section."
 msgstr ""
 
-#: blocks/infographic/index.js:714
+#: blocks/infographic/index.js:935
 msgid "Hide the heading visually"
 msgstr ""
 
-#: blocks/infographic/index.js:715
+#: blocks/infographic/index.js:936
 msgid "Screen readers still read it, and it still names the block."
 msgstr ""
 
-#: blocks/infographic/index.js:726
+#: blocks/infographic/index.js:947
 msgid "Intro (optional)"
 msgstr ""
 
-#: blocks/infographic/index.js:727
+#: blocks/infographic/index.js:948
 msgid "One short paragraph. Links, bold and italic are kept."
 msgstr ""
 
-#: blocks/infographic/index.js:737
+#: blocks/infographic/index.js:958
 msgid "Source and date"
 msgstr ""
 
-#: blocks/infographic/index.js:741
-msgid "Required. Shown under the numbers as \"Source: Name, as of Dec. 11, 2026.\" Update the date whenever you update a number."
+#: blocks/infographic/index.js:962
+msgid "Required, unless every tile and chart has its own. Shown under the numbers as \"Source: Name, as of Dec. 11, 2026.\" Update the date whenever you update a number."
 msgstr ""
 
-#: blocks/infographic/index.js:746
-msgid "Source"
-msgstr ""
-
-#: blocks/infographic/index.js:747
+#: blocks/infographic/index.js:968
 msgid "Who the numbers come from, such as \"UAMS Office of the Registrar\"."
 msgstr ""
 
-#: blocks/infographic/index.js:757
-msgid "Source link (optional)"
-msgstr ""
-
-#: blocks/infographic/index.js:758 blocks/infographic/index.js:817
-msgid "A web address starting with https://."
-msgstr ""
-
-#: blocks/infographic/index.js:769
-msgid "As of"
-msgstr ""
-
-#: blocks/infographic/index.js:771
+#: blocks/infographic/index.js:988
 msgid "The date the numbers were true, as YYYY-MM-DD (2026-12-11), or YYYY-MM (2026-12) for a whole month."
 msgstr ""
 
-#: blocks/infographic/index.js:790
+#: blocks/infographic/index.js:997
 msgid "Link under the numbers (optional)"
 msgstr ""
 
-#: blocks/infographic/index.js:794
+#: blocks/infographic/index.js:1001
 msgid "Text above the button (optional)"
 msgstr ""
 
-#: blocks/infographic/index.js:795
+#: blocks/infographic/index.js:1002
 msgid "One short line, such as \"Want to know more about our programs?\""
 msgstr ""
 
-#: blocks/infographic/index.js:805
+#: blocks/infographic/index.js:1012
 msgid "Button text"
 msgstr ""
 
-#: blocks/infographic/index.js:806
+#: blocks/infographic/index.js:1013
 msgid "Say where the link goes, such as \"See all programs\"."
 msgstr ""
 
-#: blocks/infographic/index.js:816
+#: blocks/infographic/index.js:1023
 msgid "Button link"
 msgstr ""
 
-#: blocks/infographic/index.js:828
+#: blocks/infographic/index.js:1035
 msgid "Extra words for screen readers (optional)"
 msgstr ""
 
-#: blocks/infographic/index.js:829
+#: blocks/infographic/index.js:1036
 msgid "Read right after the button text. If the button says \"Learn more\", type \"about graduate programs\"."
 msgstr ""
 
-#: blocks/infographic/index.js:839
+#: blocks/infographic/index.js:1046
 msgid "Width and background"
 msgstr ""
 
-#: blocks/infographic/index.js:843
+#: blocks/infographic/index.js:1050
 msgid "Content width"
 msgstr ""
 
-#: blocks/infographic/index.js:844
+#: blocks/infographic/index.js:1051
 msgid "The background always runs the full width of the page. The content stops at this width."
 msgstr ""
 
-#: blocks/infographic/index.js:855
+#: blocks/infographic/index.js:1062
 msgid "Background color"
 msgstr ""
 
-#: blocks/infographic/index.js:856
+#: blocks/infographic/index.js:1063
 msgid "Auto alternates white and gray with the UAMS blocks next to it. The colors come from the UAMS 2020 theme."
 msgstr ""

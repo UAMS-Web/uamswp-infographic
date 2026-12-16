@@ -5,7 +5,15 @@
 		{
 			"value": "\"><script>alert(1)</script><img src=x onerror=alert(2)>",
 			"label": "label \"><script>alert(1)</script><img src=x onerror=alert(2)>",
-			"detail": "detail <em onmouseover=\"alert(6)\">em</em> \"><script>alert(1)</script><img src=x onerror=alert(2)>"
+			"detail": "detail <em onmouseover=\"alert(6)\">em</em> \"><script>alert(1)</script><img src=x onerror=alert(2)>",
+			"sourceText": "Tile source \"><script>alert(1)</script><img src=x onerror=alert(2)>",
+			"sourceUrl": "https://www.uams.edu/?q='x'&y=1",
+			"asOf": "2026-06"
+		},
+		{
+			"value": "2",
+			"label": "plain tile that uses the block's source",
+			"detail": ""
 		}
 	],
 	"charts": [
@@ -25,7 +33,10 @@
 					"value": "3",
 					"display": ""
 				}
-			]
+			],
+			"sourceText": "Chart source \"><script>alert(1)</script><img src=x onerror=alert(2)>",
+			"sourceUrl": "javascript:alert(8)",
+			"asOf": "2026-06"
 		}
 	],
 	"sourceText": "Source \"><script>alert(1)</script><img src=x onerror=alert(2)>",

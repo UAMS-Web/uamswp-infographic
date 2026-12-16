@@ -62,7 +62,7 @@ final class Sanitizer
         $heading = self::text($attributes['heading'] ?? null);
         $tiles = self::tiles($attributes['tiles'] ?? null, $warnings);
         $charts = self::charts($attributes['charts'] ?? null, $warnings);
-        $source = self::source($attributes, $warnings);
+        $source = self::source($attributes, [...$tiles, ...$charts], $warnings);
         $more = self::more($attributes, $warnings);
 
         if ($heading === '') {
@@ -118,7 +118,7 @@ final class Sanitizer
                 continue;
             }
 
-            $tiles[] = new Tile($number, $label, InlineHtml::clean(self::raw($item['detail'] ?? null)));
+            $tiles[] = new Tile($number, $label, InlineHtml::clean(self::raw($item['detail'] ?? null)), self::item_source($item, $label, $warnings));
         }
 
         if ($tiles !== [] && count($tiles) < self::MIN_TILES) {
@@ -171,6 +171,7 @@ final class Sanitizer
                 label_heading: $label_heading,
                 value_heading: $value_heading,
                 rows: $rows,
+                source: self::item_source($item, $title, $warnings),
             );
         }
 
@@ -218,31 +219,77 @@ final class Sanitizer
     }
 
     /**
-     * The source line's parts. A link that is not http or https, and a date that does not parse, are dropped.
+     * A tile's or chart's own source and date, or null when it uses the block's.
      *
-     * @param  array<string, mixed>  $attributes
+     * A date that does not parse still counts as the item's own, so the item
+     * shows no date and never the block's, which the editor meant to replace.
+     *
+     * @param  array<mixed>  $item
+     * @param  string  $name  The tile's label or the chart's title, for the warnings.
      * @param  list<Warning>  $warnings
      */
-    private static function source(array $attributes, array &$warnings): Source
+    private static function item_source(array $item, string $name, array &$warnings): ?Source
+    {
+        $text = self::text($item['sourceText'] ?? null);
+        $url = self::text($item['sourceUrl'] ?? null);
+        $raw_date = self::text($item['asOf'] ?? null);
+        $date = ApDate::normalize($raw_date) ?? '';
+
+        if ($text === '' && $url !== '') {
+            $warnings[] = new Warning(Warning::ITEM_LINK_ALONE, [$name]);
+            $url = '';
+        } elseif ($url !== '' && ! self::is_web_url($url)) {
+            $warnings[] = new Warning(Warning::ITEM_URL_INVALID, [$name]);
+            $url = '';
+        }
+
+        if ($raw_date !== '' && $date === '') {
+            $warnings[] = new Warning(Warning::ITEM_DATE_INVALID, [$name]);
+        } elseif ($raw_date === '' && $text !== '') {
+            $warnings[] = new Warning(Warning::ITEM_DATE_MISSING, [$name]);
+        }
+
+        return $text === '' && $raw_date === '' ? null : new Source($text, $url, $date);
+    }
+
+    /**
+     * The block's source line. A link that is not http or https, and a date that does not parse, are dropped.
+     *
+     * Each part is asked for only while something uses it: an item with its own
+     * source uses neither, an item with only its own date uses the name, and a
+     * block with nothing to show yet uses both.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @param  list<Tile|Chart>  $items  Everything the block shows.
+     * @param  list<Warning>  $warnings
+     */
+    private static function source(array $attributes, array $items, array &$warnings): Source
     {
         $text = self::text($attributes['sourceText'] ?? null);
         $url = self::text($attributes['sourceUrl'] ?? null);
         $raw_date = self::text($attributes['asOf'] ?? null);
         $date = ApDate::normalize($raw_date) ?? '';
+        $date_used = $items === [];
+        $name_used = $items === [];
+
+        foreach ($items as $item) {
+            $date_used = $date_used || ! $item->source instanceof Source;
+            $name_used = $name_used || ! $item->source instanceof Source || $item->source->text === '';
+        }
 
         if ($url !== '' && ! self::is_web_url($url)) {
             $warnings[] = new Warning(Warning::URL_INVALID);
             $url = '';
         }
 
-        if ($text === '') {
+        if ($text === '' && $name_used) {
             $warnings[] = new Warning(Warning::SOURCE_MISSING);
         }
 
-        if ($raw_date === '') {
-            $warnings[] = new Warning(Warning::DATE_MISSING);
-        } elseif ($date === '') {
+        if ($raw_date !== '' && $date === '') {
             $warnings[] = new Warning(Warning::DATE_INVALID);
+        } elseif ($raw_date === '' && $date_used) {
+            $warnings[] = new Warning(Warning::DATE_MISSING);
         }
 
         return new Source($text, $url, $date);

@@ -11,9 +11,10 @@
  * in its own group with add, remove and move buttons whose names include the
  * item. After a move, the item's new position is spoken. After a remove, focus
  * goes to the previous item's first field, or to the add button when there is
- * no previous item. While the source or the date is missing, or there is only one
- * tile, saving the post is locked and a notice names the block; when nothing is
- * missing, that is spoken too.
+ * no previous item. A tile or chart can name its own source and date in a section
+ * that starts closed. While a number has no source or no date, or there is only
+ * one tile, saving the post is locked and a notice names the block; when nothing
+ * is missing, that is spoken too.
  */
 ( function ( wp ) {
 	'use strict';
@@ -83,27 +84,84 @@
 		return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 	}
 
-	/* How many tiles have both a value and a label, which is what the page can show. */
-	function usableTiles( attributes ) {
-		return ( Array.isArray( attributes.tiles ) ? attributes.tiles : [] ).filter( function ( tile ) {
-			return tile && text( tile.value ).trim() && text( tile.label ).trim();
-		} ).length;
+	/* Whether a chart row's value is a number of 0 or more, commas allowed, as the server's Sanitizer accepts. */
+	function isValidValue( value ) {
+		return /^\s*\+?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?\s*$/i.test( text( value ).replace( /,/g, '' ) );
 	}
 
-	/* What the block still needs before the post can be saved: [] when nothing. */
+	/* The tiles the page can show: those with both a value and a label. */
+	function usableTiles( attributes ) {
+		return ( Array.isArray( attributes.tiles ) ? attributes.tiles : [] )
+			.filter( function ( tile ) {
+				return tile && text( tile.value ).trim() && text( tile.label ).trim();
+			} )
+			.slice( 0, limits.tiles );
+	}
+
+	/* The charts the page can show: those with a title and enough rows with a label and a value. */
+	function usableCharts( attributes ) {
+		return ( Array.isArray( attributes.charts ) ? attributes.charts : [] )
+			.filter( function ( chart ) {
+				var rows = chart && Array.isArray( chart.rows ) ? chart.rows : [];
+				return (
+					chart &&
+					text( chart.title ).trim() &&
+					rows.filter( function ( row ) {
+						return row && text( row.label ).trim() && isValidValue( row.value );
+					} ).length >= limits.minRows
+				);
+			} )
+			.slice( 0, limits.charts );
+	}
+
+	/* Whether a tile or chart has its own source, or its own date. */
+	function hasOwnSource( item ) {
+		return text( item.sourceText ).trim() !== '';
+	}
+
+	function hasOwnDate( item ) {
+		return text( item.asOf ).trim() !== '';
+	}
+
+	/*
+	 * What the block still needs before the post can be saved: [] when nothing.
+	 *
+	 * The block's source is needed while a tile or chart has none of its own, and
+	 * its date while one has neither a source nor a date of its own. A block with
+	 * nothing to show yet needs both. This matches the server's Sanitizer.
+	 */
 	function missing( attributes ) {
 		var needs = [];
-		if ( ! ( attributes.sourceText || '' ).trim() ) {
+		var tiles = usableTiles( attributes );
+		var items = tiles.concat( usableCharts( attributes ) );
+		var usesSource = ! items.length || ! items.every( hasOwnSource );
+		var usesDate =
+			! items.length ||
+			! items.every( function ( item ) {
+				return hasOwnSource( item ) || hasOwnDate( item );
+			} );
+		if ( usesSource && ! ( attributes.sourceText || '' ).trim() ) {
 			needs.push( 'source' );
 		}
-		if ( ! isValidAsOf( attributes.asOf ) ) {
+		if ( usesDate && ! isValidAsOf( attributes.asOf ) ) {
 			needs.push( 'date' );
 		}
-		var tiles = usableTiles( attributes );
-		if ( tiles > 0 && tiles < limits.minTiles ) {
+		if ( tiles.length > 0 && tiles.length < limits.minTiles ) {
 			needs.push( 'tile' );
 		}
 		return needs;
+	}
+
+	/* The names of the tiles and charts that have their own source or date, and no valid date. */
+	function undatedItems( attributes ) {
+		return usableTiles( attributes )
+			.concat( usableCharts( attributes ) )
+			.filter( function ( item ) {
+				return ( hasOwnSource( item ) || hasOwnDate( item ) ) && ! isValidAsOf( item.asOf );
+			} )
+			.map( function ( item ) {
+				return text( item.label || item.title ).trim();
+			} );
 	}
 
 	/* The block's name in notices: its heading, or a description when it has none. */
@@ -113,7 +171,26 @@
 		return heading ? sprintf( __( 'The Infographic block "%s"', 'uamswp-infographic' ), heading ) : __( 'An Infographic block with no heading', 'uamswp-infographic' );
 	}
 
-	function lockMessage( attributes, needs ) {
+	/* Why the page cannot be saved, or '' when the block has all it needs. */
+	function lockMessage( attributes ) {
+		var needs = missing( attributes );
+		var undated = undatedItems( attributes )
+			.map( function ( item ) {
+				return '"' + item + '"';
+			} )
+			.join( ', ' );
+		if ( ! undated ) {
+			return needs.length ? blockMessage( attributes, needs ) : '';
+		}
+		if ( ! needs.length ) {
+			/* translators: 1: the block's name, 2: the names of tiles and charts, each in quotation marks. */
+			return sprintf( __( '%1$s needs a valid "as of" date for %2$s before this page can be saved. Set it under "Different source or date".', 'uamswp-infographic' ), blockName( attributes ), undated );
+		}
+		/* translators: 1: a sentence saying what the block needs, 2: the names of tiles and charts, each in quotation marks. */
+		return sprintf( __( '%1$s It also needs a valid "as of" date for %2$s, under "Different source or date".', 'uamswp-infographic' ), blockMessage( attributes, needs ), undated );
+	}
+
+	function blockMessage( attributes, needs ) {
 		var name = blockName( attributes );
 		var noSource = needs.indexOf( 'source' ) !== -1;
 		var noDate = needs.indexOf( 'date' ) !== -1;
@@ -274,6 +351,120 @@
 		);
 	}
 
+	/* An "as of" field: its help text becomes the error while the date typed is not a real one. */
+	function AsOfControl( props ) {
+		var value = text( props.value );
+		var valid = ! value.trim() || isValidAsOf( value );
+		var error = __( 'Not a real date. Use YYYY-MM-DD (2026-12-11), or YYYY-MM (2026-12) for a whole month.', 'uamswp-infographic' );
+		return el(
+			components.TextControl,
+			withSize( {
+				id: props.id,
+				label: __( 'As of', 'uamswp-infographic' ),
+				help: valid ? props.help : error,
+				placeholder: 'YYYY-MM-DD',
+				value: value,
+				'aria-invalid': valid ? undefined : true,
+				onChange: props.onChange,
+				// Spoken on leaving the field, not on each key, because a date is not real until it is finished.
+				onBlur: function () {
+					if ( ! valid ) {
+						wp.a11y.speak( error );
+					}
+				},
+			} )
+		);
+	}
+
+	/* An arrow drawn here because the icon font is not loaded in the editor canvas. */
+	function chevron( open ) {
+		return el(
+			'svg',
+			{ width: 24, height: 24, viewBox: '0 0 24 24', 'aria-hidden': true, focusable: false },
+			el( 'path', { d: open ? 'M6.5 14.5 12 9.5l5.5 5' : 'M6.5 9.5 12 14.5l5.5-5', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5 } )
+		);
+	}
+
+	/*
+	 * A tile's or chart's own source and date, behind a button that says whether
+	 * anything is filled in. It starts open when something is.
+	 */
+	function ItemSource( props ) {
+		var item = props.item;
+		var id = props.idPrefix + '-source';
+		var filled = hasOwnSource( item ) || hasOwnDate( item ) || text( item.sourceUrl ).trim() !== '';
+		var state = useState( filled );
+		var open = state[ 0 ];
+		var label = filled ? __( 'Different source or date (filled in)', 'uamswp-infographic' ) : __( 'Different source or date', 'uamswp-infographic' );
+
+		return el(
+			'div',
+			{ className: 'uamswp-ig-editor__source' },
+			el(
+				components.Button,
+				{
+					id: id + '-toggle',
+					variant: 'tertiary',
+					size: 'compact',
+					icon: chevron( open ),
+					'aria-expanded': open,
+					'aria-controls': open ? id : undefined,
+					/* translators: 1: the button's text, 2: the item's name. */
+					label: sprintf( __( '%1$s: %2$s', 'uamswp-infographic' ), label, props.name ),
+					showTooltip: false,
+					onClick: function () {
+						state[ 1 ]( ! open );
+					},
+				},
+				label
+			),
+			open
+				? el(
+						'div',
+						{ id: id, className: 'uamswp-ig-editor__source-fields' },
+						el(
+							'p',
+							{ className: 'uamswp-ig-editor__help' },
+							__( 'Only for numbers the block\'s source and date do not cover. To change the date alone, fill in only the date.', 'uamswp-infographic' )
+						),
+						el(
+							components.TextControl,
+							withSize( {
+								id: id + '-text',
+								label: __( 'Source', 'uamswp-infographic' ),
+								help: __( 'Leave empty to use the block\'s source.', 'uamswp-infographic' ),
+								value: text( item.sourceText ),
+								onChange: function ( value ) {
+									props.onChange( 'sourceText', value );
+								},
+							} )
+						),
+						el(
+							components.TextControl,
+							withSize( {
+								id: id + '-url',
+								label: __( 'Source link (optional)', 'uamswp-infographic' ),
+								help: __( 'A web address starting with https://.', 'uamswp-infographic' ),
+								type: 'url',
+								value: text( item.sourceUrl ),
+								onChange: function ( value ) {
+									props.onChange( 'sourceUrl', value );
+								},
+							} )
+						),
+						el( AsOfControl, {
+							id: id + '-date',
+							help: __( 'As YYYY-MM-DD (2026-12-11), or YYYY-MM (2026-12) for a whole month. Required when you fill in a source here.', 'uamswp-infographic' ),
+							value: item.asOf,
+							onChange: function ( value ) {
+								props.onChange( 'asOf', value );
+							},
+						} )
+				  )
+				: null
+		);
+	}
+
 	/* What a screen reader says after a move: the item and where it is now, counting from 1. */
 	function movedMessage( name, index, count ) {
 		/* translators: 1: the item's name, 2: its new position, 3: how many items there are. */
@@ -319,6 +510,13 @@
 		var prefix = props.prefix;
 		var focus = props.focus;
 		var addId = prefix + '-add-tile';
+		// Counts moves and removes: each one redraws the source sections, which are open or closed by position.
+		var order = useState( 0 );
+
+		function reorder( next ) {
+			props.setAttributes( { tiles: next } );
+			order[ 1 ]( order[ 0 ] + 1 );
+		}
 
 		function update( index, key, value ) {
 			var tile = Object.assign( {}, tiles[ index ] );
@@ -383,21 +581,30 @@
 							},
 						} )
 					),
+					el( ItemSource, {
+						key: 'source-' + order[ 0 ],
+						idPrefix: id,
+						name: itemName,
+						item: tile,
+						onChange: function ( key, value ) {
+							update( index, key, value );
+						},
+					} ),
 					el( ItemButtons, {
 						idPrefix: id,
 						name: itemName,
 						index: index,
 						count: tiles.length,
 						onUp: function () {
-							props.setAttributes( { tiles: moved( tiles, index, index - 1 ) } );
+							reorder( moved( tiles, index, index - 1 ) );
 							focus( prefix + '-tile-' + ( index - 1 ) + '-up', movedMessage( itemName, index - 1, tiles.length ) );
 						},
 						onDown: function () {
-							props.setAttributes( { tiles: moved( tiles, index, index + 1 ) } );
+							reorder( moved( tiles, index, index + 1 ) );
 							focus( prefix + '-tile-' + ( index + 1 ) + '-down', movedMessage( itemName, index + 1, tiles.length ) );
 						},
 						onRemove: function () {
-							props.setAttributes( { tiles: removed( tiles, index ) } );
+							reorder( removed( tiles, index ) );
 							focus( index > 0 ? prefix + '-tile-' + ( index - 1 ) + '-value' : addId );
 						},
 					} )
@@ -524,6 +731,13 @@
 		var prefix = props.prefix;
 		var focus = props.focus;
 		var addId = prefix + '-add-chart';
+		// As in TilesEditor.
+		var order = useState( 0 );
+
+		function reorder( next ) {
+			props.setAttributes( { charts: next } );
+			order[ 1 ]( order[ 0 ] + 1 );
+		}
 
 		function update( index, key, value ) {
 			var chart = Object.assign( {}, charts[ index ] );
@@ -622,21 +836,30 @@
 							update( index, 'rows', next );
 						},
 					} ),
+					el( ItemSource, {
+						key: 'source-' + order[ 0 ],
+						idPrefix: id,
+						name: chartName,
+						item: chart,
+						onChange: function ( key, value ) {
+							update( index, key, value );
+						},
+					} ),
 					el( ItemButtons, {
 						idPrefix: id,
 						name: chartName,
 						index: index,
 						count: charts.length,
 						onUp: function () {
-							props.setAttributes( { charts: moved( charts, index, index - 1 ) } );
+							reorder( moved( charts, index, index - 1 ) );
 							focus( prefix + '-chart-' + ( index - 1 ) + '-up', movedMessage( chartName, index - 1, charts.length ) );
 						},
 						onDown: function () {
-							props.setAttributes( { charts: moved( charts, index, index + 1 ) } );
+							reorder( moved( charts, index, index + 1 ) );
 							focus( prefix + '-chart-' + ( index + 1 ) + '-down', movedMessage( chartName, index + 1, charts.length ) );
 						},
 						onRemove: function () {
-							props.setAttributes( { charts: removed( charts, index ) } );
+							reorder( removed( charts, index ) );
 							focus( index > 0 ? prefix + '-chart-' + ( index - 1 ) + '-title' : addId );
 						},
 					} )
@@ -674,8 +897,6 @@
 	function Sidebar( props ) {
 		var attributes = props.attributes;
 		var setAttributes = props.setAttributes;
-		var dateValid = ! ( attributes.asOf || '' ).trim() || isValidAsOf( attributes.asOf );
-		var dateError = __( 'Not a real date. Use YYYY-MM-DD (2026-12-11), or YYYY-MM (2026-12) for a whole month.', 'uamswp-infographic' );
 
 		return el(
 			blockEditor.InspectorControls,
@@ -738,7 +959,7 @@
 				el(
 					'p',
 					null,
-					__( 'Required. Shown under the numbers as "Source: Name, as of Dec. 11, 2026." Update the date whenever you update a number.', 'uamswp-infographic' )
+					__( 'Required, unless every tile and chart has its own. Shown under the numbers as "Source: Name, as of Dec. 11, 2026." Update the date whenever you update a number.', 'uamswp-infographic' )
 				),
 				el(
 					components.TextControl,
@@ -763,27 +984,13 @@
 						},
 					} )
 				),
-				el(
-					components.TextControl,
-					withSize( {
-						label: __( 'As of', 'uamswp-infographic' ),
-						help: dateValid
-							? __( 'The date the numbers were true, as YYYY-MM-DD (2026-12-11), or YYYY-MM (2026-12) for a whole month.', 'uamswp-infographic' )
-							: dateError,
-						placeholder: 'YYYY-MM-DD',
-						value: attributes.asOf || '',
-						'aria-invalid': dateValid ? undefined : true,
-						onChange: function ( value ) {
-							setAttributes( { asOf: value } );
-						},
-						// Spoken on leaving the field, not on each key, because a date is not real until it is finished.
-						onBlur: function () {
-							if ( ! dateValid ) {
-								wp.a11y.speak( dateError );
-							}
-						},
-					} )
-				)
+				el( AsOfControl, {
+					help: __( 'The date the numbers were true, as YYYY-MM-DD (2026-12-11), or YYYY-MM (2026-12) for a whole month.', 'uamswp-infographic' ),
+					value: attributes.asOf,
+					onChange: function ( value ) {
+						setAttributes( { asOf: value } );
+					},
+				} )
 			),
 			el(
 				components.PanelBody,
@@ -866,13 +1073,12 @@
 	}
 
 	/*
-	 * Lock saving while the source or date is missing, or there is only one tile,
+	 * Lock saving while a number has no source or no date, or there is only one tile,
 	 * with a notice that names the block. Only the post editor has the lock; elsewhere this does nothing.
 	 */
 	function useSaveLock( clientId, attributes ) {
 		var key = 'uamswp-infographic-' + clientId;
-		var needs = missing( attributes );
-		var message = needs.length ? lockMessage( attributes, needs ) : '';
+		var message = lockMessage( attributes );
 		var previous = useRef( message );
 
 		useEffect(

@@ -250,3 +250,13 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 **Rejected.** Keeping the macOS Pest job for what it once found. On 2026-12-11 it caught `InlineHtml` dropping text after a bare `<`, because of the libxml2 build there. `InlineHtml` has had its own tokenizer since, so its result no longer depends on that library. What is given up: a fault that only another operating system shows now reaches `main` unseen.
 
 **Companion.** https://github.com/UAMS-Web/uamswp-infographic/issues/43
+
+## 2026-12-16 A tile or chart can carry its own source and date (#54)
+
+**Decision.** Each tile and chart has optional `sourceText`, `sourceUrl` and `asOf` keys, the same names as the block's. An item with none uses the block's line. One with only a date prints the block's source with its date. One with a source prints its own, and the editor holds the save until it has a date. The item's line prints directly under it, and the block's line then starts "Unless noted, source:", or is left out when every item has its own. The block's source and date are required only while an item uses them.
+
+**Why.** One block can hold numbers from several offices or years, and one line for all of them states a wrong source or date for some. The block's date is never paired with an item's own source, not even when a page is saved another way, because nothing says that date is true of those numbers. Printing under the item keeps a number and its source together on a phone and in reading order.
+
+**Rejected.** Requiring a source on every item, which makes editors repeat one that covers them all. Numbered notes at the bottom, which readers would have to match to their numbers. A source for each chart row: rows drawn on one scale should come from one place.
+
+**Companion.** https://github.com/UAMS-Web/uamswp-infographic/issues/54
