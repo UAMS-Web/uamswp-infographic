@@ -114,7 +114,7 @@ try {
 		page.evaluate(([name, password]) => {
 			document.getElementById('user_login').value = name;
 			document.getElementById('user_pass').value = password;
-			document.getElementById('loginform').submit();
+			document.getElementById('user_pass').form.submit();
 		}, [user, pass]),
 	]);
 
