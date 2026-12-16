@@ -42,6 +42,13 @@ if (!url || !user || !pass) {
 const executablePath = process.env.CHROME_PATH || execFileSync('which', ['google-chrome'], { encoding: 'utf8' }).trim();
 const browser = await chromium.launch({ executablePath, args: ['--no-sandbox'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+// Every request the editor makes for the block's preview.
+const previewRequests = [];
+page.on('request', (request) => {
+	if (decodeURIComponent(request.url()).includes('block-renderer/uamswp/infographic')) {
+		previewRequests.push({ method: request.method(), url: decodeURIComponent(request.url()) });
+	}
+});
 let failures = 0;
 let steps = 0;
 let presses = 0;
@@ -282,6 +289,10 @@ try {
 
 	const preview = await canvas.locator('.uamswp-ig__source').first().textContent();
 	check('the server preview shows the source line', /Source: UAMS Office of the Registrar, as of Dec\. 11, 2026\./.test(preview.replace(/\s+/g, ' ')), preview.trim());
+
+	// A full block's attributes in the address pass the 8 KB most servers allow, and the preview fails.
+	const inAddress = previewRequests.filter((r) => r.method !== 'POST' || r.url.includes('attributes['));
+	check('the preview sends the block in the request body, not in its address', previewRequests.length > 0 && inAddress.length === 0, `${previewRequests.length} requests, ${inAddress.length} with the block in the address`);
 } catch (error) {
 	failures++;
 	console.log(`FAIL ${error.message}`);
