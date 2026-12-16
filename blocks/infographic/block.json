@@ -51,6 +51,22 @@
 			"type": "string",
 			"default": ""
 		},
+		"moreText": {
+			"type": "string",
+			"default": ""
+		},
+		"moreButtonText": {
+			"type": "string",
+			"default": ""
+		},
+		"moreButtonUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"moreButtonDescription": {
+			"type": "string",
+			"default": ""
+		},
 		"backgroundColor": {
 			"type": "string",
 			"default": "bg-auto"

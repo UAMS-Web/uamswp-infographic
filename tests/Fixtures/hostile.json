@@ -30,5 +30,9 @@
 	],
 	"sourceText": "Source \"><script>alert(1)</script><img src=x onerror=alert(2)>",
 	"sourceUrl": "https://example.com/\"><script>alert(7)</script>",
-	"asOf": "2026-12-11"
+	"asOf": "2026-12-11",
+	"moreText": "More \"><script>alert(1)</script><img src=x onerror=alert(2)>",
+	"moreButtonText": "Button \"><script>alert(1)</script><img src=x onerror=alert(2)>",
+	"moreButtonUrl": "https://www.uams.edu/?q='x'&y=1",
+	"moreButtonDescription": "Desc \"><script>alert(1)</script><img src=x onerror=alert(2)>"
 }

@@ -210,3 +210,13 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 **Rejected.** "Less than 0.01%", which hides a number the editor has and typed. One digit in place of two, which shows 0.0015 as "0.002". More decimal places for every value, which changes numbers that already read well.
 
 **Companion.** https://github.com/UAMS-Web/uamswp-infographic/issues/34
+
+## 2026-12-16 Tiles in set rows, never one alone, and a link under the numbers (#47)
+
+**Decision.** In a block wide enough, 2, 3 or 4 tiles share one row, 5 go 3 and 2, 6 go 3 and 3, 7 go 4 and 3, and 8 go 4 and 4, with a shorter last row centered. One tile alone holds the save in the editor, as a missing source does; the page still shows it if it is saved another way. The intro is centered like the theme's module descriptions. An optional button, with a line of text above it, sits under the source line and looks like the link under the theme's Stacked block.
+
+**Why.** The rows and the link come from a design review of the block. Letting the browser fit as many tiles as it could left 5 tiles as 4 and 1. The button's extra words for screen readers follow its visible text instead of replacing it, as Stacked's `aria-label` does, so a speech input user can say what is on the button (WCAG 2.5.3).
+
+**Rejected.** Dropping a single tile from the page: it would hide a number an editor typed. Four tiles to a row at Content width (630px): each would be about 140px wide, too narrow for a value such as "$2.7 million". A button that opens a new tab: the block's source link does not.
+
+**Companion.** https://github.com/UAMS-Web/uamswp-infographic/issues/47

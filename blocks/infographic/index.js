@@ -11,8 +11,9 @@
  * in its own group with add, remove and move buttons whose names include the
  * item. After a move, the item's new position is spoken. After a remove, focus
  * goes to the previous item's first field, or to the add button when there is
- * no previous item. While the source or the date is missing, saving the post is
- * locked and a notice names the block; when both are set, that is spoken too.
+ * no previous item. While the source or the date is missing, or there is only one
+ * tile, saving the post is locked and a notice names the block; when nothing is
+ * missing, that is spoken too.
  */
 ( function ( wp ) {
 	'use strict';
@@ -29,7 +30,7 @@
 	var ServerSideRender = wp.serverSideRender;
 
 	var settings = window.uamswpInfographic || {};
-	var limits = settings.limits || { tiles: 8, charts: 3, rows: 12, minRows: 2 };
+	var limits = settings.limits || { tiles: 8, minTiles: 2, charts: 3, rows: 12, minRows: 2 };
 	var backgrounds = settings.backgrounds || [ { value: 'bg-auto', label: __( 'Auto', 'uamswp-infographic' ) } ];
 	var widths = settings.widths || [ { value: 'wide', label: __( 'Wide (1020px)', 'uamswp-infographic' ) } ];
 
@@ -82,6 +83,13 @@
 		return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 	}
 
+	/* How many tiles have both a value and a label, which is what the page can show. */
+	function usableTiles( attributes ) {
+		return ( Array.isArray( attributes.tiles ) ? attributes.tiles : [] ).filter( function ( tile ) {
+			return tile && text( tile.value ).trim() && text( tile.label ).trim();
+		} ).length;
+	}
+
 	/* What the block still needs before the post can be saved: [] when nothing. */
 	function missing( attributes ) {
 		var needs = [];
@@ -90,6 +98,10 @@
 		}
 		if ( ! isValidAsOf( attributes.asOf ) ) {
 			needs.push( 'date' );
+		}
+		var tiles = usableTiles( attributes );
+		if ( tiles > 0 && tiles < limits.minTiles ) {
+			needs.push( 'tile' );
 		}
 		return needs;
 	}
@@ -103,11 +115,29 @@
 
 	function lockMessage( attributes, needs ) {
 		var name = blockName( attributes );
-		if ( needs.length === 2 ) {
+		var noSource = needs.indexOf( 'source' ) !== -1;
+		var noDate = needs.indexOf( 'date' ) !== -1;
+		if ( needs.indexOf( 'tile' ) !== -1 ) {
+			if ( noSource && noDate ) {
+				/* translators: %s: the block's name. */
+				return sprintf( __( '%s needs a second tile, a source and an "as of" date before this page can be saved.', 'uamswp-infographic' ), name );
+			}
+			if ( noSource ) {
+				/* translators: %s: the block's name. */
+				return sprintf( __( '%s needs a second tile and a source before this page can be saved.', 'uamswp-infographic' ), name );
+			}
+			if ( noDate ) {
+				/* translators: %s: the block's name. */
+				return sprintf( __( '%s needs a second tile and a valid "as of" date before this page can be saved.', 'uamswp-infographic' ), name );
+			}
+			/* translators: %s: the block's name. */
+			return sprintf( __( '%s needs a second tile before this page can be saved. Add one, or remove the only tile.', 'uamswp-infographic' ), name );
+		}
+		if ( noSource && noDate ) {
 			/* translators: %s: the block's name. */
 			return sprintf( __( '%s needs a source and an "as of" date before this page can be saved.', 'uamswp-infographic' ), name );
 		}
-		if ( needs[ 0 ] === 'source' ) {
+		if ( noSource ) {
 			/* translators: %s: the block's name. */
 			return sprintf( __( '%s needs a source before this page can be saved.', 'uamswp-infographic' ), name );
 		}
@@ -115,13 +145,13 @@
 		return sprintf( __( '%s needs a valid "as of" date before this page can be saved.', 'uamswp-infographic' ), name );
 	}
 
-	/* What a screen reader says once the block has its source and date: whether the page can be saved now. */
+	/* What a screen reader says once the block has all it needs: whether the page can be saved now. */
 	function unlockedMessage( attributes ) {
 		if ( ! wp.data.select( 'core/editor' ).isPostSavingLocked() ) {
 			return __( 'This page can be saved now.', 'uamswp-infographic' );
 		}
 		/* translators: %s: the block's name. */
-		return sprintf( __( '%s has its source and date. Something else on this page still needs attention before it can be saved.', 'uamswp-infographic' ), blockName( attributes ) );
+		return sprintf( __( '%s is ready. Something else on this page still needs attention before it can be saved.', 'uamswp-infographic' ), blockName( attributes ) );
 	}
 
 	/*
@@ -757,6 +787,55 @@
 			),
 			el(
 				components.PanelBody,
+				{ title: __( 'Link under the numbers (optional)', 'uamswp-infographic' ), initialOpen: false },
+				el(
+					components.TextControl,
+					withSize( {
+						label: __( 'Text above the button (optional)', 'uamswp-infographic' ),
+						help: __( 'One short line, such as "Want to know more about our programs?"', 'uamswp-infographic' ),
+						value: attributes.moreText || '',
+						onChange: function ( value ) {
+							setAttributes( { moreText: value } );
+						},
+					} )
+				),
+				el(
+					components.TextControl,
+					withSize( {
+						label: __( 'Button text', 'uamswp-infographic' ),
+						help: __( 'Say where the link goes, such as "See all programs".', 'uamswp-infographic' ),
+						value: attributes.moreButtonText || '',
+						onChange: function ( value ) {
+							setAttributes( { moreButtonText: value } );
+						},
+					} )
+				),
+				el(
+					components.TextControl,
+					withSize( {
+						label: __( 'Button link', 'uamswp-infographic' ),
+						help: __( 'A web address starting with https://.', 'uamswp-infographic' ),
+						type: 'url',
+						value: attributes.moreButtonUrl || '',
+						onChange: function ( value ) {
+							setAttributes( { moreButtonUrl: value } );
+						},
+					} )
+				),
+				el(
+					components.TextControl,
+					withSize( {
+						label: __( 'Extra words for screen readers (optional)', 'uamswp-infographic' ),
+						help: __( 'Read right after the button text. If the button says "Learn more", type "about graduate programs".', 'uamswp-infographic' ),
+						value: attributes.moreButtonDescription || '',
+						onChange: function ( value ) {
+							setAttributes( { moreButtonDescription: value } );
+						},
+					} )
+				)
+			),
+			el(
+				components.PanelBody,
 				{ title: __( 'Width and background', 'uamswp-infographic' ), initialOpen: false },
 				el(
 					components.SelectControl,
@@ -787,8 +866,8 @@
 	}
 
 	/*
-	 * Lock saving while the source or date is missing, with a notice that names
-	 * the block. Only the post editor has the lock; elsewhere this does nothing.
+	 * Lock saving while the source or date is missing, or there is only one tile,
+	 * with a notice that names the block. Only the post editor has the lock; elsewhere this does nothing.
 	 */
 	function useSaveLock( clientId, attributes ) {
 		var key = 'uamswp-infographic-' + clientId;

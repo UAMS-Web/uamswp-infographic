@@ -15,6 +15,7 @@ declare(strict_types=1);
 defined('ABSPATH') || exit;
 
 $uamswp_infographic_source = $view['source'];
+$uamswp_infographic_more = $view['more'];
 $uamswp_infographic_heading_class = 'uamswp-ig__heading module-title'.($view['hide_heading'] ? ' uamswp-ig__visually-hidden' : '');
 ?>
 <section <?php echo $view['wrapper_attributes']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() escapes it.?>>
@@ -33,10 +34,10 @@ $uamswp_infographic_heading_class = 'uamswp-ig__heading module-title'.($view['hi
 			<<?php echo esc_html($view['heading_tag']); ?> id="<?php echo esc_attr($view['heading_id']); ?>" class="<?php echo esc_attr($uamswp_infographic_heading_class); ?>"><span class="title"><?php echo esc_html($view['heading']); ?></span></<?php echo esc_html($view['heading_tag']); ?>>
 		<?php } ?>
 		<?php if ($view['intro'] !== '') { ?>
-			<p class="uamswp-ig__intro"><?php echo wp_kses($view['intro'], $view['allowed_html']); ?></p>
+			<p class="uamswp-ig__intro module-description"><?php echo wp_kses($view['intro'], $view['allowed_html']); ?></p>
 		<?php } ?>
 		<?php if ($view['tiles'] !== []) { ?>
-			<ul class="uamswp-ig__tiles">
+			<ul class="<?php echo esc_attr('uamswp-ig__tiles uamswp-ig__tiles--'.$view['tile_columns']); ?>">
 				<?php foreach ($view['tiles'] as $uamswp_infographic_tile) { ?>
 					<li class="uamswp-ig__tile">
 						<p class="uamswp-ig__stat"><span class="uamswp-ig__value"><?php echo esc_html($uamswp_infographic_tile['value']); ?></span> <span class="uamswp-ig__label"><?php echo esc_html($uamswp_infographic_tile['label']); ?></span></p>
@@ -86,6 +87,16 @@ $uamswp_infographic_heading_class = 'uamswp-ig__heading module-title'.($view['hi
                 }
 		    ?>
 			</p>
+		<?php } ?>
+		<?php if ($uamswp_infographic_more !== null) { ?>
+			<div class="uamswp-ig__more more">
+				<?php if ($uamswp_infographic_more['text'] !== '') { ?>
+					<p class="uamswp-ig__more-text lead"><?php echo esc_html($uamswp_infographic_more['text']); ?></p>
+				<?php } ?>
+				<div class="cta-container">
+					<a class="uamswp-ig__more-link btn btn-outline-primary" href="<?php echo esc_url($uamswp_infographic_more['url']); ?>"><?php echo esc_html($uamswp_infographic_more['label']); ?><?php if ($uamswp_infographic_more['description'] !== '') { ?><span class="uamswp-ig__visually-hidden"> <?php echo esc_html($uamswp_infographic_more['description']); ?></span><?php } ?></a>
+				</div>
+			</div>
 		<?php } ?>
 	</div>
 </section>

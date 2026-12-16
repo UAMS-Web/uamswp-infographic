@@ -10,10 +10,12 @@ declare(strict_types=1);
 
 use UAMSWeb\Infographic\Model\Chart;
 use UAMSWeb\Infographic\Model\Infographic;
+use UAMSWeb\Infographic\Model\More;
 use UAMSWeb\Infographic\Model\Row;
 use UAMSWeb\Infographic\Model\Tile;
 use UAMSWeb\Infographic\Model\Warning;
 use UAMSWeb\Infographic\Sanitizer;
+use UAMSWeb\Infographic\Tests\Support\Json;
 
 /**
  * The warning codes in a result, in order.
@@ -63,14 +65,14 @@ it('drops each invalid item with a warning, and none of the dropped values survi
         ->and($infographic->background)->toBe('bg-auto')
         ->and($infographic->width)->toBe('wide')
         ->and(warning_codes($result))->toBe([
-            Warning::TILE_NO_LABEL,
+            Warning::TILE_NO_LABEL, Warning::ONE_TILE,
             Warning::ROW_BAD_VALUE, Warning::ROW_BAD_VALUE, Warning::ROW_NO_LABEL,
             Warning::CHART_NO_TITLE,
             Warning::URL_INVALID, Warning::DATE_INVALID,
         ]);
 
     expect(array_map(static fn (Warning $warning): array => $warning->args, $result['warnings']))->toBe([
-        [1],
+        [1], [2],
         ['Mixed rows', 'Negative'], ['Mixed rows', 'Text'], ['Mixed rows', 3],
         [2],
         [], [],
@@ -121,6 +123,43 @@ it('drops a tile with no value and keeps checking the tiles after it', function 
         ->and(warning_codes($result))->toContain(Warning::TILE_NO_VALUE)
         ->and($result['warnings'][0]->args)->toBe([1]);
 });
+
+it('warns about a single tile and still keeps it', function (int $count, bool $warned): void {
+    $tiles = $count === 0 ? [] : array_map(static fn (int $i): array => ['value' => (string) $i, 'label' => 'T'.$i], range(1, $count));
+    $result = Sanitizer::sanitize(['tiles' => $tiles]);
+    $found = array_values(array_filter($result['warnings'], static fn (Warning $warning): bool => $warning->code === Warning::ONE_TILE));
+
+    expect($result['infographic']->tiles)->toHaveCount($count)
+        ->and(array_map(static fn (Warning $warning): array => $warning->args, $found))->toBe($warned ? [[2]] : []);
+})->with([[0, false], [1, true], [2, false], [8, false]]);
+
+it('counts only the tiles it can show toward the two a block needs', function (): void {
+    $result = Sanitizer::sanitize(['tiles' => [['value' => '1', 'label' => 'a'], ['value' => '2', 'label' => '']]]);
+
+    expect(warning_codes($result))->toContain(Warning::ONE_TILE);
+});
+
+it('keeps the link under the numbers when it has button text and a web address', function (): void {
+    $more = Sanitizer::sanitize([
+        'moreText' => ' Want <b>more</b>? ', 'moreButtonText' => 'See all', 'moreButtonUrl' => 'https://www.uams.edu/', 'moreButtonDescription' => 'programs',
+    ])['infographic']->more;
+
+    expect($more)->toEqual(new More('Want more?', 'See all', 'https://www.uams.edu/', 'programs'));
+});
+
+it('drops an unusable link under the numbers, with a warning when any part was filled in', function (array $attributes, array $expected): void {
+    $result = Sanitizer::sanitize(Json::object($attributes + ['heading' => 'H', 'sourceText' => 'S', 'asOf' => '2026-12', 'tiles' => [['value' => '1', 'label' => 'a'], ['value' => '2', 'label' => 'b']]]));
+
+    expect($result['infographic']->more)->toBeNull()
+        ->and(warning_codes($result))->toBe($expected);
+})->with([
+    'nothing' => [[], []],
+    'text only' => [['moreText' => 'x'], [Warning::MORE_INCOMPLETE]],
+    'button text only' => [['moreButtonText' => 'x'], [Warning::MORE_INCOMPLETE]],
+    'link only' => [['moreButtonUrl' => 'https://www.uams.edu/'], [Warning::MORE_INCOMPLETE]],
+    'extra words only' => [['moreButtonDescription' => 'x'], [Warning::MORE_INCOMPLETE]],
+    'not a web address' => [['moreButtonText' => 'x', 'moreButtonUrl' => 'javascript:alert(1)'], [Warning::MORE_URL_INVALID]],
+]);
 
 it('warns that a block is empty only when it has neither tiles nor charts', function (): void {
     expect(warning_codes(Sanitizer::sanitize(['tiles' => [['value' => '1', 'label' => 'x']]])))->not->toContain(Warning::EMPTY)

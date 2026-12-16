@@ -77,10 +77,10 @@ final class BlockTest extends IntegrationTestCase
         $this->assertStringContainsString('wp-block-uamswp-infographic', $section->getAttribute('class'));
         $this->assertStringContainsString('uams-module alignfull bg-gray uamswp-ig--wide', $section->getAttribute('class'));
         $this->assertSame('Graduate education at a glance', $html->text('//h2[@id="'.$section->getAttribute('aria-labelledby').'"]'));
-        $this->assertSame(4, $html->count('//ul[@class="uamswp-ig__tiles"]/li'));
+        $this->assertSame(4, $html->count('//ul[@class="uamswp-ig__tiles uamswp-ig__tiles--4"]/li'));
         $this->assertSame(3, $html->count('//table//th[@scope="row"]'));
-        $this->assertSame('Our programs by the numbers, for the 2026-27 academic year.', $html->text('//p[@class="uamswp-ig__intro"]'));
-        $this->assertSame(1, $html->count('//p[@class="uamswp-ig__intro"]/strong'));
+        $this->assertSame('Our programs by the numbers, for the 2026-27 academic year.', $html->text('//p[contains(@class,"uamswp-ig__intro")]'));
+        $this->assertSame(1, $html->count('//p[contains(@class,"uamswp-ig__intro")]/strong'));
         $this->assertSame(
             'Source: UAMS Office of the Registrar, as of Dec. 11, 2026.',
             $html->text('//p[@class="uamswp-ig__source"]')
@@ -155,7 +155,7 @@ final class BlockTest extends IntegrationTestCase
         // WordPress may put a false before the first script it was given.
         $script = implode("\n", array_filter($before, is_string(...)));
         $this->assertStringContainsString('window.uamswpInfographic = ', $script);
-        $this->assertStringContainsString('"limits":{"tiles":8,"charts":3,"rows":12,"minRows":2}', $script);
+        $this->assertStringContainsString('"limits":{"tiles":8,"charts":3,"rows":12,"minRows":2,"minTiles":2}', $script);
     }
 
     /**

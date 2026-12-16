@@ -137,6 +137,27 @@ foreach (glob($root.'/tests/Fixtures/*.json') ?: [] as $file) {
 }
 
 /*
+ * One page per tile count, 2 to 8. check.mjs reads where the tiles landed and
+ * requires the rows the design asks for.
+ */
+for ($tiles = 2; $tiles <= 8; $tiles++) {
+    $result = Sanitizer::sanitize([
+        'heading' => $tiles.' tiles',
+        'tiles' => array_map(static fn (int $i): array => ['value' => '$'.$i.'.5 million', 'label' => 'in research funding'], range(1, $tiles)),
+        'sourceText' => 'UAMS',
+        'asOf' => '2026-12-11',
+    ]);
+    $wrapper = Renderer::wrapper($result['infographic'], 'ig-rows');
+    $block = Renderer::render($result['infographic'], [], 'ig-rows', 'class="'.esc_attr($wrapper['class']).'" aria-labelledby="ig-rows-h"', false);
+    $page = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+        .'<title>'.$tiles.' tiles</title>'.$theme_link
+        .'<link rel="stylesheet" href="'.esc_attr(file_url((string) realpath($style))).'"></head><body><main>'.$block.'</main></body></html>';
+
+    file_put_contents($out.'/tiles-'.$tiles.'.html', $page);
+    $count++;
+}
+
+/*
  * Case 15: with the theme stylesheet, an Auto block between two of the theme's
  * Section blocks, in the Section block's own markup (blocks/section.php in
  * UAMS-Web/uams-2020). check.mjs reads the three computed backgrounds and

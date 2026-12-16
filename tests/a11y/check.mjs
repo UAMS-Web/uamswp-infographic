@@ -109,6 +109,31 @@ for (const file of pages) {
 			}
 		}
 
+		// Each tile count has its own rows: one row up to four, then two, the longer first, and the last one centered.
+		if (file.startsWith('tiles-')) {
+			const expected = { 1280: { 2: '2', 3: '3', 4: '4', 5: '3+2', 6: '3+3', 7: '4+3', 8: '4+4' }[file.match(/\d+/)[0]], 320: Array(Number(file.match(/\d+/)[0])).fill(1).join('+') }[width];
+			const { rows, offCenter } = await page.evaluate(() => {
+				const list = document.querySelector('.uamswp-ig__tiles');
+				const byTop = new Map();
+				for (const tile of list.children) {
+					const box = tile.getBoundingClientRect();
+					byTop.set(Math.round(box.top), [...(byTop.get(Math.round(box.top)) || []), box]);
+				}
+				const last = [...byTop.values()].pop();
+				const outer = list.getBoundingClientRect();
+				return {
+					rows: [...byTop.values()].map((row) => row.length).join('+'),
+					offCenter: Math.abs(last[0].left - outer.left - (outer.right - last[last.length - 1].right)),
+				};
+			});
+			if (rows === expected && offCenter < 2) {
+				console.log(`ROWS ${label}: ${rows}`);
+			} else {
+				failures++;
+				console.log(`FAIL ${label}: rows ${rows}, expected ${expected}; last row ${offCenter.toFixed(1)}px off center`);
+			}
+		}
+
 		if (overflow > 0) {
 			failures++;
 			console.log(`FAIL ${label}: scrolls horizontally by ${overflow}px`);

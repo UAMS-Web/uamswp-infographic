@@ -18,6 +18,7 @@ final readonly class Infographic
      * @param  string  $intro  Inline HTML already cleaned by InlineHtml, or "".
      * @param  list<Tile>  $tiles  0 to 8 tiles.
      * @param  list<Chart>  $charts  0 to 3 charts.
+     * @param  ?More  $more  The link under the numbers, or null.
      * @param  string  $background  One of Module::backgrounds()' keys.
      * @param  string  $width  One of Module::widths()' keys.
      */
@@ -29,6 +30,7 @@ final readonly class Infographic
         public array $tiles,
         public array $charts,
         public Source $source,
+        public ?More $more,
         public string $background,
         public string $width,
     ) {}

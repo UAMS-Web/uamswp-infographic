@@ -16,7 +16,7 @@ UAMSWP Infographic is a WordPress plugin with one native block, **Infographic** 
 
 **Recommended v1:** the block itself, made of:
 
-- up to 8 stat tiles;
+- 2 to 8 stat tiles, or none;
 - up to 3 bar charts of 2 to 12 rows each;
 - the source and date line;
 - the theme's backgrounds and widths;
@@ -46,10 +46,11 @@ UAMSWP Infographic is a WordPress plugin with one native block, **Infographic** 
 - **Block heading and intro:**
   - an optional heading, with a level from 2 to 5 (default 2) and an option to hide it visually while keeping it for screen readers;
   - an optional one-paragraph intro.
-- **Stat tiles:** 0 to 8, each with:
+- **Stat tiles:** none, or 2 to 8, each with:
   - a `value` (text, shown as typed: "1,652", "#1", "1 in 5", "$2.7 million");
   - a `label` (required);
   - an optional `detail` line.
+- **Tile rows**, in a block wide enough for them: 2, 3 or 4 tiles on one row; 5 as 3 and 2; 6 as 3 and 3; 7 as 4 and 3; 8 as 4 and 4. A shorter last row is centered. With less room, tiles go two to a row, then one.
 - **Bar charts:** 0 to 3, each with:
   - a `title` (required);
   - a `unit`: `number` (default), `percent` or `dollars`;
@@ -67,7 +68,8 @@ UAMSWP Infographic is a WordPress plugin with one native block, **Infographic** 
   - `sourceText` (for example, "UAMS Office of the Registrar");
   - an optional `sourceUrl`;
   - an `asOf` date with day or month precision, rendered AP style: "Sept. 3, 2026", "May 1, 2026", "December 2026".
-- **Missing source or date:** the editor shows a notice inside the block and locks saving (see open question 2).
+- **Optional link under the numbers**, after the source line: a button, with an optional line of text above it and optional extra words for screen readers. It matches the link under the theme's Stacked block.
+- **Missing source or date, or a single tile:** the editor shows a notice inside the block and locks saving (see open question 2).
 - **Background:** White, Gray or Auto, as the theme's `bg-white`, `bg-gray` and `bg-auto` classes. These match Filtered List and the theme blocks.
 - **Content width:** Wide (1020px) or Content (630px), as in Filtered List.
 - **Block supports:** `anchor` and `className`, as in Filtered List.
@@ -146,6 +148,10 @@ docs/wiki/                      User-facing pages
 | `sourceText` | string | `""` |
 | `sourceUrl` | string | `""` |
 | `asOf` | string, `YYYY-MM-DD` or `YYYY-MM` | `""` |
+| `moreText` | string | `""` |
+| `moreButtonText` | string | `""` |
+| `moreButtonUrl` | string | `""` |
+| `moreButtonDescription` | string | `""` |
 | `backgroundColor` | string | `"bg-auto"` |
 | `contentWidth` | string | `"wide"` |
 
@@ -159,6 +165,8 @@ docs/wiki/                      User-facing pages
 - `headingLevel` outside 2 to 5 becomes 2.
 - `sourceUrl` goes through `esc_url_raw` at render, and a non-http(s) URL is dropped.
 - An `asOf` that does not parse is dropped with a warning.
+- A single tile is kept, with a warning; the editor holds the save until there are two, or none.
+- The link under the numbers needs both `moreButtonText` and an http(s) `moreButtonUrl`; otherwise it is dropped with a warning.
 
 **Warnings** appear in the editor preview, never on the front end.
 
@@ -168,8 +176,8 @@ docs/wiki/                      User-facing pages
 <section class="wp-block-uamswp-infographic uamswp-ig bg-gray uamswp-ig--wide" aria-labelledby="ig-ab12-h">
   <div class="uamswp-ig__inner">
     <h2 id="ig-ab12-h" class="uamswp-ig__heading">Graduate education at a glance</h2>
-    <p class="uamswp-ig__intro">...</p>
-    <ul class="uamswp-ig__tiles">
+    <p class="uamswp-ig__intro module-description">...</p>
+    <ul class="uamswp-ig__tiles uamswp-ig__tiles--4">
       <li class="uamswp-ig__tile"><p><span class="uamswp-ig__value">62</span> <span class="uamswp-ig__label">programs</span></p>
         <p class="uamswp-ig__detail">across six colleges</p></li>
     </ul>
@@ -184,6 +192,10 @@ docs/wiki/                      User-facing pages
       </table>
     </figure>
     <p class="uamswp-ig__source">Source: <a href="...">UAMS Office of the Registrar</a>, as of Dec. 11, 2026.</p>
+    <div class="uamswp-ig__more more">
+      <p class="uamswp-ig__more-text lead">Want to know more about our programs?</p>
+      <div class="cta-container"><a class="uamswp-ig__more-link btn btn-outline-primary" href="...">See all programs</a></div>
+    </div>
   </div>
 </section>
 ```
@@ -209,7 +221,7 @@ The block must meet WCAG 2.1 AA in its own markup and styles on White, Gray and 
 | 1.4.11 Non-text contrast | Bars are Cardinal, 7.7:1 on white and 7.3:1 on the gray. In forced colors, bars render as `CanvasText` so they do not vanish. |
 | 1.4.12 Text spacing | Nothing clips or overlaps with the WCAG text-spacing override. |
 | 2.4.6 Headings and labels | Heading level is the editor's choice from 2 to 5; the wiki says to match the page outline. Chart titles are `figcaption` elements, not headings, so the outline stays clean. |
-| 2.4.4 Link purpose | The source link's text is the source's name. |
+| 2.4.4 Link purpose | The source link's text is the source's name. The button's extra words are added after its visible text, never in place of it, so its name starts with what is on screen (2.5.3). |
 | Editor: 2.1.1, 2.4.3, 3.3.2, 4.1.2 | Every control is a core `@wordpress/components` control with a visible label. Add, remove and move are real buttons with names that include the item ("Move 'Programs by college' up"). After a remove, focus goes to the previous item's first field, or the add button. |
 | Motion | None in v1. |
 | Without JavaScript | The front end needs none. |

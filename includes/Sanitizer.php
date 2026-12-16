@@ -6,6 +6,7 @@ namespace UAMSWeb\Infographic;
 
 use UAMSWeb\Infographic\Model\Chart;
 use UAMSWeb\Infographic\Model\Infographic;
+use UAMSWeb\Infographic\Model\More;
 use UAMSWeb\Infographic\Model\Row;
 use UAMSWeb\Infographic\Model\Source;
 use UAMSWeb\Infographic\Model\Tile;
@@ -27,6 +28,11 @@ final class Sanitizer
     // A constant is evaluated at compile time, before coverage starts; BlockTest asserts its value.
     // @pest-mutate-ignore: IncrementInteger,DecrementInteger
     public const MAX_TILES = 8;
+
+    /** The fewest tiles a block should have, when it has any. */
+    // A constant is evaluated at compile time, before coverage starts; BlockTest asserts its value.
+    // @pest-mutate-ignore: IncrementInteger,DecrementInteger
+    public const MIN_TILES = 2;
 
     /** The most charts a block shows. */
     // A constant is evaluated at compile time, before coverage starts; BlockTest asserts its value.
@@ -57,6 +63,7 @@ final class Sanitizer
         $tiles = self::tiles($attributes['tiles'] ?? null, $warnings);
         $charts = self::charts($attributes['charts'] ?? null, $warnings);
         $source = self::source($attributes, $warnings);
+        $more = self::more($attributes, $warnings);
 
         if ($heading === '') {
             $warnings[] = new Warning(Warning::HEADING_MISSING);
@@ -74,6 +81,7 @@ final class Sanitizer
             tiles: $tiles,
             charts: $charts,
             source: $source,
+            more: $more,
             background: Module::background($attributes['backgroundColor'] ?? null),
             width: Module::width($attributes['contentWidth'] ?? null),
         );
@@ -83,6 +91,9 @@ final class Sanitizer
 
     /**
      * The tiles worth showing, at most MAX_TILES of them.
+     *
+     * A single tile is kept, with a warning: the editor holds the save until
+     * there are two, and a page saved another way still shows its number.
      *
      * @param  list<Warning>  $warnings
      * @return list<Tile>
@@ -108,6 +119,10 @@ final class Sanitizer
             }
 
             $tiles[] = new Tile($number, $label, InlineHtml::clean(self::raw($item['detail'] ?? null)));
+        }
+
+        if ($tiles !== [] && count($tiles) < self::MIN_TILES) {
+            $warnings[] = new Warning(Warning::ONE_TILE, [self::MIN_TILES]);
         }
 
         foreach (array_slice($tiles, self::MAX_TILES) as $dropped) {
@@ -231,6 +246,38 @@ final class Sanitizer
         }
 
         return new Source($text, $url, $date);
+    }
+
+    /**
+     * The link under the numbers, or null when none is wanted or it lacks its button text or a usable address.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @param  list<Warning>  $warnings
+     */
+    private static function more(array $attributes, array &$warnings): ?More
+    {
+        $text = self::text($attributes['moreText'] ?? null);
+        $label = self::text($attributes['moreButtonText'] ?? null);
+        $url = self::text($attributes['moreButtonUrl'] ?? null);
+        $description = self::text($attributes['moreButtonDescription'] ?? null);
+
+        if ([$text, $label, $url, $description] === ['', '', '', '']) {
+            return null;
+        }
+
+        if ($label === '' || $url === '') {
+            $warnings[] = new Warning(Warning::MORE_INCOMPLETE);
+
+            return null;
+        }
+
+        if (! self::is_web_url($url)) {
+            $warnings[] = new Warning(Warning::MORE_URL_INVALID);
+
+            return null;
+        }
+
+        return new More($text, $label, $url, $description);
     }
 
     /**

@@ -36,13 +36,16 @@ A notice at the top of the editor reads one of:
 The Infographic block "<heading>" needs a source and an "as of" date before this page can be saved.
 The Infographic block "<heading>" needs a source before this page can be saved.
 The Infographic block "<heading>" needs a valid "as of" date before this page can be saved.
+The Infographic block "<heading>" needs a second tile before this page can be saved. Add one, or remove the only tile.
 ```
+
+When a second tile and something else are both missing, one notice names them together.
 
 A block with no heading is named "An Infographic block with no heading" instead.
 
-**Cause:** every block must say where its numbers come from and when they were true, so the editor holds the save until both are set.
+**Cause:** every block must say where its numbers come from and when they were true, and tiles are made to sit side by side, so the editor holds the save until the source and date are set and there is not just one tile.
 
-**Fix:** select the block, and in the sidebar under **Source and date**, fill in **Source** and **As of**. The notice clears as soon as both are valid.
+**Fix:** select the block, and in the sidebar under **Source and date**, fill in **Source** and **As of**. For the tile, add a second one with a value and a label, or remove the only one. The notice clears as soon as nothing is missing.
 
 ## Not a real date under As of
 
@@ -67,6 +70,9 @@ A **Check this block:** list appears in the editor's preview of the block. Each 
 | `Tile <n> is not shown because it has no label.` | Fill in the tile's **Label**, or remove the tile. |
 | `Tile <n> is not shown because it has no value.` | Fill in the tile's **Value**, or remove the tile. |
 | `The tile "<label>" is not shown: a block shows at most 8 tiles.` | Remove tiles until there are 8, or move some into another block. |
+| `Add another tile: a block needs at least 2 tiles, or none.` | Only one tile has both a value and a label. Add or finish a second, or remove it and use a chart. |
+| `The link under the numbers is not shown: it needs both button text and a link.` | Fill in **Button text** and **Button link**, or clear every field in that group. |
+| `The link under the numbers is not shown: it must start with http:// or https://.` | Type the full address in **Button link**. |
 | `Chart <n> is not shown because it has no title.` | Fill in the chart's **Title**. |
 | `The chart "<title>" is not shown: a block shows at most 3 charts.` | Remove a chart, or move it into another block. |
 | `In "<title>", row <n> is not shown because it has no label.` | Fill in the row's **Label**, or remove the row. |

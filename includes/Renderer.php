@@ -6,6 +6,7 @@ namespace UAMSWeb\Infographic;
 
 use UAMSWeb\Infographic\Model\Chart;
 use UAMSWeb\Infographic\Model\Infographic;
+use UAMSWeb\Infographic\Model\More;
 use UAMSWeb\Infographic\Model\Row;
 use UAMSWeb\Infographic\Model\Tile;
 use UAMSWeb\Infographic\Model\Warning;
@@ -79,6 +80,7 @@ final class Renderer
         }
 
         $source = $infographic->source;
+        $more = $infographic->more;
 
         return [
             'wrapper_attributes' => $wrapper_attributes,
@@ -91,15 +93,30 @@ final class Renderer
                 static fn (Tile $tile): array => ['value' => $tile->value, 'label' => $tile->label, 'detail' => $tile->detail],
                 $infographic->tiles
             ),
+            'tile_columns' => self::tile_columns(count($infographic->tiles)),
             'charts' => $charts,
             'source' => [
                 'text' => $source->text,
                 'url' => $source->url,
                 'date' => ApDate::format($source->as_of) ?? '',
             ],
+            'more' => $more instanceof More ? [
+                'text' => $more->text,
+                'label' => $more->label,
+                'url' => $more->url,
+                'description' => $more->description,
+            ] : null,
             'allowed_html' => InlineHtml::allowed(),
             'warnings' => $show_warnings ? array_map([self::class, 'message'], $warnings) : [],
         ];
+    }
+
+    /**
+     * How many tiles the first row holds in a wide block: up to four stay on one row, more split over two, the longer row first.
+     */
+    private static function tile_columns(int $count): int
+    {
+        return $count > 4 ? intdiv($count + 1, 2) : $count;
     }
 
     /**
@@ -156,6 +173,8 @@ final class Renderer
         return match ($warning->code) {
             /* translators: 1: tile label, 2: the most tiles a block shows. */
             Warning::TOO_MANY_TILES => sprintf(__('The tile "%1$s" is not shown: a block shows at most %2$d tiles.', 'uamswp-infographic'), ...$args),
+            /* translators: %d: the fewest tiles a block should have. */
+            Warning::ONE_TILE => sprintf(__('Add another tile: a block needs at least %d tiles, or none.', 'uamswp-infographic'), ...$args),
             /* translators: 1: chart title, 2: the most charts a block shows. */
             Warning::TOO_MANY_CHARTS => sprintf(__('The chart "%1$s" is not shown: a block shows at most %2$d charts.', 'uamswp-infographic'), ...$args),
             /* translators: 1: chart title, 2: row label, 3: the most rows a chart shows. */
@@ -176,6 +195,8 @@ final class Renderer
             Warning::DATE_INVALID => __('The "as of" date is not shown: use a real date or month.', 'uamswp-infographic'),
             Warning::SOURCE_MISSING => __('Add the source of these numbers.', 'uamswp-infographic'),
             Warning::DATE_MISSING => __('Add the date these numbers were true.', 'uamswp-infographic'),
+            Warning::MORE_INCOMPLETE => __('The link under the numbers is not shown: it needs both button text and a link.', 'uamswp-infographic'),
+            Warning::MORE_URL_INVALID => __('The link under the numbers is not shown: it must start with http:// or https://.', 'uamswp-infographic'),
             Warning::HEADING_MISSING => __('Add a heading. Screen reader users find the block by it.', 'uamswp-infographic'),
             Warning::EMPTY => __('Add a tile or a chart.', 'uamswp-infographic'),
             default => $warning->code,

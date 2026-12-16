@@ -24,7 +24,7 @@ it('renders basic.json as a labeled section with tiles, a table and a source lin
     expect($label_id)->toBe('ig-test-h')
         ->and($html->text('//h2[@id="'.$label_id.'"]'))->toBe('Graduate education at a glance')
         ->and((string) $section?->getAttribute('class'))->toContain('uamswp-ig uams-module alignfull bg-gray uamswp-ig--wide')
-        ->and($html->count('//section//ul[@class="uamswp-ig__tiles"]/li'))->toBe(4)
+        ->and($html->count('//section//ul[@class="uamswp-ig__tiles uamswp-ig__tiles--4"]/li'))->toBe(4)
         ->and($html->count('//table'))->toBe(1)
         ->and($html->count('//table//tbody/tr/th[@scope="row"]'))->toBe(3)
         ->and($html->count('//table//thead//th[@scope="col"]'))->toBe(2)
@@ -58,6 +58,34 @@ it('reads each tile as one phrase, value then label', function (): void {
     expect($html->texts('//li[@class="uamswp-ig__tile"]/p[@class="uamswp-ig__stat"]')[1] ?? null)->toBe('1,652 students enrolled');
 });
 
+it('splits more than four tiles over two rows, the longer row first', function (int $count, int $columns): void {
+    $tiles = array_map(static fn (int $i): array => ['value' => (string) $i, 'label' => 'T'.$i], range(1, $count));
+    $html = parse_html(render_attributes(['tiles' => $tiles]));
+
+    expect($html->attributes('//ul', 'class'))->toBe(['uamswp-ig__tiles uamswp-ig__tiles--'.$columns]);
+})->with([[1, 1], [2, 2], [3, 3], [4, 4], [5, 3], [6, 3], [7, 4], [8, 4]]);
+
+it('puts the link under the source line, with its extra words after the button text', function (): void {
+    $html = parse_html(render_attributes(load_fixture('basic')));
+
+    expect($html->attributes('//div[@class="uamswp-ig__inner"]/*[last()]', 'class'))->toBe(['uamswp-ig__more more'])
+        ->and($html->text('//div[contains(@class,"uamswp-ig__more")]/p'))->toBe('Want to know more about our programs?')
+        ->and($html->text('//a[contains(@class,"uamswp-ig__more-link")][@href="https://www.uams.edu/academics/"]'))->toBe('See all programs at the UAMS Graduate School')
+        ->and($html->text('//a/span[@class="uamswp-ig__visually-hidden"]'))->toBe('at the UAMS Graduate School');
+});
+
+it('shows the button alone when it has no text above it and no extra words', function (): void {
+    $html = parse_html(render_attributes(['moreButtonText' => 'See all', 'moreButtonUrl' => 'https://www.uams.edu/']));
+
+    expect($html->count('//div[contains(@class,"uamswp-ig__more")]//p'))->toBe(0)
+        ->and($html->text('//a'))->toBe('See all')
+        ->and($html->count('//a/span'))->toBe(0);
+});
+
+it('shows no link when none is set', function (): void {
+    expect(parse_html(render_attributes(load_fixture('empty')))->count('//*[contains(@class,"uamswp-ig__more")]'))->toBe(0);
+});
+
 it('escapes hostile input everywhere, leaving the planted strings as text only', function (): void {
     $markup = render_attributes(load_fixture('hostile'));
     $html = parse_html($markup);
@@ -70,13 +98,13 @@ it('escapes hostile input everywhere, leaving the planted strings as text only',
         ->and($markup)->not->toContain('javascript:')
         ->and($html->count('//script | //img | //*[@onerror] | //*[@onclick] | //*[@onmouseover]'))->toBe(0)
         // Tags are stripped from plain-text fields; the attribute-breaking `">` survives, as text.
-        ->and($html->count('//body//text()[contains(., \'">alert(1)\')]'))->toBe(9);
+        ->and($html->count('//body//text()[contains(., \'">alert(1)\')]'))->toBe(12);
 
     // Every element is one the template writes: no attribute was broken open into a new tag.
     $tags = array_values(array_unique(array_map(static fn (DOMElement $el): string => $el->tagName, $html->elements('//body//*'))));
     sort($tags);
 
-    expect($tags)->toBe(['div', 'em', 'figcaption', 'figure', 'h2', 'li', 'p', 'section', 'span', 'table', 'tbody', 'td', 'th', 'thead', 'tr', 'ul']);
+    expect($tags)->toBe(['a', 'div', 'em', 'figcaption', 'figure', 'h2', 'li', 'p', 'section', 'span', 'table', 'tbody', 'td', 'th', 'thead', 'tr', 'ul']);
 });
 
 it('shows rows largest first in a descending chart and in the entered order otherwise', function (): void {
