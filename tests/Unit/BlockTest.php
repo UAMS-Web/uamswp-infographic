@@ -86,6 +86,8 @@ it('declares the block name block.json declares', function (): void {
     expect($json['name'])->toBe(Block::NAME)
         ->and($json['apiVersion'])->toBe(3)
         ->and(array_keys(Json::object($json['attributes'])))->toBe([
+            // WordPress adds `anchor` for the support only since 7.0; before that the editor drops it unless the block declares it.
+            'anchor',
             'heading', 'headingLevel', 'hideHeading', 'intro', 'tiles', 'charts',
             'sourceText', 'sourceUrl', 'asOf',
             'moreText', 'moreButtonText', 'moreButtonUrl', 'moreButtonDescription',

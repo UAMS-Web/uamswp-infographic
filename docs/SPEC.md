@@ -139,6 +139,7 @@ docs/wiki/                      User-facing pages
 
 | Attribute | Type | Default |
 | --- | --- | --- |
+| `anchor` | string | none |
 | `heading` | string | `""` |
 | `headingLevel` | integer | `2` |
 | `hideHeading` | boolean | `false` |

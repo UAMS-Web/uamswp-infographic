@@ -15,6 +15,9 @@
 	],
 	"textdomain": "uamswp-infographic",
 	"attributes": {
+		"anchor": {
+			"type": "string"
+		},
 		"heading": {
 			"type": "string",
 			"default": ""
