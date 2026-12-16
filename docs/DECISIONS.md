@@ -203,7 +203,7 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 
 ## 2026-12-16 The integration suite also runs at the floor, WordPress 6.8 on PHP 8.2 (#44)
 
-**Decision.** `integration` gains a third leg, `Integration (floor)`: WordPress 6.8 on PHP 8.2, single site, as the template has it (`UAMS-Web/wordpress-plugin-template#116`). `tests/Integration/composer.json` resolves against PHP 8.2, which moves `doctrine/instantiator` from 2.1.0 to 2.0.0. The leg does not install the root Composer setup, whose tools need PHP 8.4. `block.json` now declares the `anchor` attribute.
+**Decision.** `integration` gains a third leg, `Integration (floor)`: WordPress 6.8 on PHP 8.2, single site, as the template has it (`UAMS-Web/wordpress-plugin-template#116`). `tests/Integration/composer.json` resolves against PHP 8.2, which takes one of its packages back a version. The leg does not install the root Composer setup, whose tools need PHP 8.4. `block.json` now declares the `anchor` attribute.
 
 **Why.** Static analysis against 6.8 stubs and a PHP 8.2 syntax check run no code. The suite's first run at the floor failed: WordPress adds the `anchor` attribute for a block's anchor support only since 7.0. On 6.8 the editor read the anchor from saved HTML, which a dynamic block has none of, so it was lost on save and the preview answered with an error. A declared attribute is saved with the block on every version.
 
