@@ -19,7 +19,7 @@ The block uses no JavaScript on the front end and no animation.
 
 ## How it was checked
 
-For v0.2.0, the axe-core, reflow and keyboard checks ran again on Dec. 16, 2026, in Google Chrome on macOS, on sample blocks that add every tile count from 2 to 8. The sample blocks passed under the UAMS 2020 theme's stylesheet and under the block's own. No violations, no sideways scroll, and no keyboard step failed.
+For v0.3.0, the axe-core, reflow and keyboard checks ran again on Dec. 16, 2026, in Google Chrome on macOS, on sample blocks that cover every tile count from 2 to 8 and tiles and charts with their own source and date. The sample blocks passed under the UAMS 2020 theme's stylesheet and under the block's own. No violations, no sideways scroll, and no keyboard step failed.
 
 The checks below ran on Dec. 11, 2026, for v0.1.0, in Google Chrome for Testing 158 on Linux. Safari, Firefox and Windows browsers are not yet checked.
 

@@ -4,7 +4,7 @@
  * Plugin Name:       UAMSWP Infographic
  * Plugin URI:        https://github.com/UAMS-Web/uamswp-infographic
  * Description:       An accessible infographic block for UAMS sites: statistic tiles and bar charts, drawn as real text and tables, with a source line.
- * Version:           0.2.0
+ * Version:           0.3.0
  * Requires at least: 6.8
  * Requires PHP:      8.2
  * Author:            UAMS Web Services
