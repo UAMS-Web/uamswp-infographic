@@ -201,6 +201,16 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 
 **Companion.** https://github.com/UAMS-Web/uamswp-infographic/issues/9
 
+## 2026-12-16 The integration suite also runs at the floor, WordPress 6.8 on PHP 8.2 (#44)
+
+**Decision.** `integration` gains a third leg, `Integration (floor)`: WordPress 6.8 on PHP 8.2, single site, as the template has it (`UAMS-Web/wordpress-plugin-template#116`). `tests/Integration/composer.json` resolves against PHP 8.2, which moves `doctrine/instantiator` from 2.1.0 to 2.0.0. The leg does not install the root Composer setup, whose tools need PHP 8.4. `block.json` now declares the `anchor` attribute.
+
+**Why.** Static analysis against 6.8 stubs and a PHP 8.2 syntax check run no code. The suite's first run at the floor failed: WordPress adds the `anchor` attribute for a block's anchor support only since 7.0. On 6.8 the editor read the anchor from saved HTML, which a dynamic block has none of, so it was lost on save and the preview answered with an error. A declared attribute is saved with the block on every version.
+
+**Rejected.** Raising the floor to 7.0, which would leave out a site still on 6.8. Skipping the anchor assertion at the floor, which would hide the defect.
+
+**Companion.** https://github.com/UAMS-Web/uamswp-infographic/issues/44
+
 ## 2026-12-16 A value under 0.01 shows its first two digits (#34)
 
 **Decision.** `NumberFormat` writes at most two decimal places, as before, except for a value above zero and under 0.01, which shows its first two digits: 0.004 is "0.004", 0.00456 is "0.0046". It applies to numbers, percentages and dollars, and stops at ten decimal places. This changes the two-decimal-place rule in the entry of 2026-12-11 (#2).
