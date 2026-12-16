@@ -12,11 +12,12 @@ Chart values are formatted for you from the number you enter:
 | `56.2` | Percent | 56.2% |
 | `0.6` | Percent | 0.6% |
 | `2700000` | Dollars | $2,700,000 |
+| `12.5` | Dollars | $12.50 |
 
 - A comma goes in numbers of 1,000 and up.
-- Values show at most two decimal places, with no trailing zeros.
+- Numbers and percentages show at most two decimal places, with no trailing zeros.
 - A percent sign follows the number with no space.
-- A dollar sign leads a dollar amount.
+- A dollar sign leads a dollar amount. Cents always show two places, and a whole amount shows none.
 
 The "as of" date is written the AP way:
 

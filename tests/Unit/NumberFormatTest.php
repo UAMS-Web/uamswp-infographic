@@ -24,6 +24,12 @@ it('formats a value in AP style for its unit', function (float $value, string $u
     'percent' => [56.2, 'percent', '56.2%'],
     'whole percent' => [40.0, 'percent', '40%'],
     'dollars' => [2700000.0, 'dollars', '$2,700,000'],
-    'dollars and cents' => [12.5, 'dollars', '$12.5'],
+    'cents keep two places' => [12.5, 'dollars', '$12.50'],
+    'cents under a dollar' => [0.5, 'dollars', '$0.50'],
+    'cents with a thousands comma' => [1234.5, 'dollars', '$1,234.50'],
+    'cents with no trailing zero' => [12.34, 'dollars', '$12.34'],
+    'whole dollars take no cents' => [12.0, 'dollars', '$12'],
+    'cents that round to a whole dollar' => [2.999, 'dollars', '$3'],
+    'zero dollars' => [0.0, 'dollars', '$0'],
     'unknown unit is a number' => [1652.0, 'furlongs', '1,652'],
 ]);
