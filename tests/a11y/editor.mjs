@@ -140,7 +140,9 @@ try {
 	await type('Infographic keyboard pass');
 	await page.keyboard.press('Enter');
 	await type('/infographic');
-	await page.waitForTimeout(800);
+	// Enter takes the highlighted choice. On a slow site the menu opens late, and first highlights
+	// another block.
+	await page.getByRole('option', { name: 'Infographic', selected: true }).first().waitFor();
 	await page.keyboard.press('Enter');
 	await page.waitForFunction(() => wp.data.select('core/block-editor').getBlocks().some((b) => b.name === 'uamswp/infographic'));
 	check('the slash command inserts the block', true);
