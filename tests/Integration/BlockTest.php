@@ -14,6 +14,7 @@ use UAMSWeb\Infographic\Block;
 use UAMSWeb\Infographic\Module;
 use UAMSWeb\Infographic\Tests\Support\Html;
 use UAMSWeb\Infographic\Tests\Support\IntegrationTestCase;
+use UAMSWeb\Infographic\Tests\Support\Json;
 use WP_Block_Editor_Context;
 use WP_Block_Type_Registry;
 use WP_Post;
@@ -28,10 +29,7 @@ final class BlockTest extends IntegrationTestCase
      */
     private function fixture(string $name): array
     {
-        $data = json_decode((string) file_get_contents(__DIR__.'/../Fixtures/'.$name.'.json'), true, 512, JSON_THROW_ON_ERROR);
-        self::assertIsArray($data);
-
-        return $data;
+        return Json::file(__DIR__.'/../Fixtures/'.$name.'.json');
     }
 
     /**
@@ -55,10 +53,10 @@ final class BlockTest extends IntegrationTestCase
 
         $this->assertNotNull($block);
         $this->assertIsArray($block->attributes);
-        $this->assertSame([], $block->attributes['tiles']['default']);
-        $this->assertSame(2, $block->attributes['headingLevel']['default']);
-        $this->assertSame(Module::DEFAULT_BACKGROUND, $block->attributes['backgroundColor']['default']);
-        $this->assertSame(Module::DEFAULT_WIDTH, $block->attributes['contentWidth']['default']);
+        $this->assertSame([], Json::object($block->attributes['tiles'])['default']);
+        $this->assertSame(2, Json::object($block->attributes['headingLevel'])['default']);
+        $this->assertSame(Module::DEFAULT_BACKGROUND, Json::object($block->attributes['backgroundColor'])['default']);
+        $this->assertSame(Module::DEFAULT_WIDTH, Json::object($block->attributes['contentWidth'])['default']);
         $this->assertArrayHasKey('anchor', $block->attributes);
         $this->assertArrayHasKey('className', $block->attributes);
         $this->assertFalse(block_has_support($block, 'align'));
@@ -143,8 +141,9 @@ final class BlockTest extends IntegrationTestCase
         $this->assertSame(200, $response->get_status());
         $data = $response->get_data();
         $this->assertIsArray($data);
-        $this->assertStringContainsString('Add a tile or a chart.', (string) $data['rendered']);
-        $this->assertStringContainsString('role="note"', (string) $data['rendered']);
+        $this->assertIsString($data['rendered']);
+        $this->assertStringContainsString('Add a tile or a chart.', $data['rendered']);
+        $this->assertStringContainsString('role="note"', $data['rendered']);
     }
 
     public function test_the_editor_gets_its_choices_and_limits(): void
@@ -153,8 +152,10 @@ final class BlockTest extends IntegrationTestCase
         $before = wp_scripts()->get_data(Block::EDITOR_HANDLE, 'before');
 
         $this->assertIsArray($before);
-        $this->assertStringContainsString('window.uamswpInfographic = ', implode("\n", $before));
-        $this->assertStringContainsString('"limits":{"tiles":8,"charts":3,"rows":12,"minRows":2}', implode("\n", $before));
+        // WordPress may put a false before the first script it was given.
+        $script = implode("\n", array_filter($before, is_string(...)));
+        $this->assertStringContainsString('window.uamswpInfographic = ', $script);
+        $this->assertStringContainsString('"limits":{"tiles":8,"charts":3,"rows":12,"minRows":2}', $script);
     }
 
     /**
