@@ -260,3 +260,13 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 **Rejected.** Requiring a source on every item, which makes editors repeat one that covers them all. Numbered notes at the bottom, which readers would have to match to their numbers. A source for each chart row: rows drawn on one scale should come from one place.
 
 **Companion.** https://github.com/UAMS-Web/uamswp-infographic/issues/54
+
+## 2026-12-27 The unit tests run on Linux, Windows and macOS again (UAMS-Web/uams-claude-skills#1387)
+
+**Decision.** `ci.yml` sets `linux-only: false`, so the shared chain runs the unit tests on Linux, Windows and macOS. The `legs` job does not come back. This supersedes the entry of 2026-12-16 (#43). Decided by Josh for every public plugin.
+
+**Why.** Every public plugin follows one rule for each kind of job. The plugins are developed on Windows and macOS, and a fault that only one of them shows reached `main` unseen under the earlier entry.
+
+**Rejected.** Linux only, which leaves that gap. A choice for each plugin, which has to be explained and checked in every repository.
+
+**Companion.** https://github.com/UAMS-Web/uams-claude-skills/issues/1387
