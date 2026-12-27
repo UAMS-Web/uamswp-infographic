@@ -15,8 +15,8 @@ name: CI
 # The lint and unit chain is the shared one, `UAMS-Web/uams-ci-workflows`, called by the
 # `checks` job. One definition serves every UAMS-Web repository, so a plugin made from this
 # template does not carry a copy that drifts. The call switches on the three jobs only a
-# plugin runs (`floor-lint`, `download-archive`, `phpcs`), keeps the chain's defaults
-# (Linux runners only, with mutation testing), and runs the plugin's unit suite as
+# plugin runs (`floor-lint`, `download-archive`, `phpcs`), runs the unit tests on Linux, Windows
+# and macOS, keeps the chain's default of mutation testing, and runs the plugin's unit suite as
 # `composer test:unit`. It also turns on `changed-tests`, which runs a pull
 # request's changed files under `tests/Unit` against the base branch's source and writes a
 # per-file report to the job summary; it reports and never gates (UAMS-Web/uams-claude-skills#865).
@@ -71,6 +71,9 @@ jobs:
     # newer chain, move the pin to the next tag.
     uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.39.6
     with:
+      # The unit tests run on Linux, Windows and macOS; the chain decides which other jobs do
+      # (UAMS-Web/uams-claude-skills#1387).
+      linux-only: false
       mutate-ignore-paths: includes
       # The chain selects changed files from `src` unless told otherwise; the plugin's code is in `includes`.
       mutate-paths: includes
