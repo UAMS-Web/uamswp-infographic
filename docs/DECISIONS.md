@@ -184,7 +184,7 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 
 ## 2026-12-11 The accessibility tools are development dependencies (#7)
 
-**Decision.** `axe-core` 4.14.1 and `playwright-core` 1.66.0 are exact `devDependencies` in `package.json`, and npm scripts run the checks: `npm run test:a11y` renders the fixtures to `build/a11y` and checks them, `a11y:render` and `a11y:check` run the two steps on their own (so the theme stylesheet can be passed to the render), and `a11y:editor` runs the keyboard-only editor pass. Approved on 2026-12-11.
+**Decision.** `axe-core` 4.14.1 and `playwright-core` 1.66.1 (1.66.0 until 2026-12-27) are exact `devDependencies` in `package.json`, and npm scripts run the checks: `npm run test:a11y` renders the fixtures to `build/a11y` and checks them, `a11y:render` and `a11y:check` run the two steps on their own (so the theme stylesheet can be passed to the render), and `a11y:editor` runs the keyboard-only editor pass. Approved on 2026-12-11, and `playwright-core` 1.66.1 on 2026-12-27.
 
 **Why.** Every run installed both tools with `npm install --no-save` at versions written only in comments and the README, so nothing tied a result to a version and every `npm ci` removed them again. With both in the lock, `npm ci` installs the same versions for every run.
 
